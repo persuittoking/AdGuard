@@ -81,6 +81,17 @@ Create `AGENTS.md` (or Antigravity's workspace rules) in the root with:
 
 **Goal for the end of Day 1:** a judge can click submit → AI result (fake) → Inspector → Senior → Head → certificate → verify page.
 
+### How to give the prompt to Antigravity (do this once)
+1. Open Antigravity → **Open Folder** → `D:\hackathons\AdGuard-uz`.
+2. Check that `docs/MASTER_PROMPT.md`, `docs/BUILD_GUIDE.md`, `AGENTS.md` and `law_sources/` are visible in the file tree.
+3. Open the **Agent** panel (Agent Manager), start a **new conversation**, choose **Planning** mode and the strongest model available.
+4. **First message (orientation only, no code):**
+   > Read docs/MASTER_PROMPT.md, AGENTS.md and law_sources/ARTICLE_MAP.md completely. Do not write any code yet. Reply with: (1) a 10-line summary of the system, (2) the list of build steps you will follow, (3) any contradictions or questions you see. Wait for my go.
+5. Read its summary. If it misunderstood something (e.g. thinks AI can clear ads, or forgets the Failed Ads Registry or Live Monitor), correct it in one message.
+6. Then paste the STEP 1 prompt below. When it shows its **Implementation Plan**, read it, then approve. It will create a **Task list** and run commands — allow `npm install`, `npx prisma ...`, `npm run ...`; refuse anything that deletes folders outside the project.
+7. When it says the step is done, do the **You check** list yourself, commit with git, then tell me so I can review the code in your folder.
+8. Use the same conversation for the next steps. If it gets slow or confused, start a new one with: *"Read docs/MASTER_PROMPT.md and AGENTS.md. Steps 1–N are done and committed. Now do step N+1."*
+
 ### STEP 1 — Scaffold (≈2 h)
 **Paste into Antigravity:**
 > Read docs/MASTER_PROMPT.md completely. Do DAY 1, STEP 1 only (§12): create the monorepo (/server Node 20 + TypeScript + Express + Prisma with SQLite + zod; /web React + TypeScript + Vite + Tailwind + React Router + TanStack Query + i18next with Uzbek Latin and English). Implement the full Prisma schema from §9, auth with bcrypt and httpOnly cookie sessions, RBAC middleware for all roles in §3, the append-only AuditLog, a seed script with one user per role (password demo1234), root scripts `npm run dev` (runs server + web together) and `npm run seed`, and .env.example from §10. Add a login page that lists the demo accounts. Write a short test that an agency user cannot read another agency's submission (404). Show me the folder tree and how to run it.
@@ -170,6 +181,18 @@ First make the ads (Part 5), put them in `demo_ads/` with `labels.csv`.
 - [ ] Run eval. Write down the numbers. If some fail, improve the prompt in `server/ai/prompts/` (not the code) and run again — maximum 3 rounds.
 - [ ] **Do not hide bad results.** Judges trust "8/10 correct, here's why the 2 failed" more than "100%".
 - [ ] Commit.
+
+### STEP 8b — Live Monitor (≈2–3 h)
+**Paste:**
+> Do STEP 8b: the Live Monitor from §6b of docs/MASTER_PROMPT.md. Create live_rules.yaml with the time/channel rules and article numbers from the §6b table (with effective_from per rule). Build: airing-log upload (CSV/JSON) + a seed log for 3 channels over 7 days that includes an energy-drink TV spot at 18:30, a beer spot at 21:00, one hour with more than 20% ad time, and a sports broadcast interrupted outside a break; online-post check (URL + text + screenshot) and outdoor-photo check through the existing Gemini pipeline; clearance matching (QR/certificate text → hash → visual similarity) with MATCHED / NO_CLEARANCE / DIFFERS_FROM_CLEARED; alerts with Confirm / Dismiss / Assign (Confirm adds a Failed Ads Registry entry with source LIVE); the hourly heatmap per channel with 07–22 and 23–07 windows shaded; the banking-ads view. "0% alcohol" beer-brand ads must be NEEDS_HUMAN_ATTENTION, never an automatic violation. Add tests for the time-window rules (Asia/Tashkent time zone) and the 20%/15% airtime rules.
+
+**You check:**
+- [ ] Seed log loads; heatmap shows red at 18:30 (energy drink, Art. 37) and 21:00 (beer, Art. 39).
+- [ ] The overloaded hour is flagged (Art. 27).
+- [ ] Upload a bank post screenshot without a QR → `NO_CLEARANCE` alert, financial check runs.
+- [ ] Upload a photo of a cleared banner with its QR → `MATCHED`.
+- [ ] Confirm an alert → it appears in the Failed Ads Registry with source LIVE.
+- [ ] Commit. If short on time, keep only the airing-log part (it is fully deterministic and the most impressive).
 
 ### STEP 9 — README, decisions, roadmap page (≈1 h)
 **Paste:**

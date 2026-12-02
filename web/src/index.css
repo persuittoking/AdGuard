@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
+
+/* --- Brand background: light pulses travelling along circuit traces --- */
+@keyframes ag-flow {
+  0% { stroke-dashoffset: 60; opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { stroke-dashoffset: -1000; opacity: 0; }
+}
+.ag-pulse {
+  stroke-dasharray: 60 1060;
+  animation-name: ag-flow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-pulse { animation: none; opacity: 0; }
+}

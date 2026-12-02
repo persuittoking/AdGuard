@@ -1,0 +1,12 @@
+file,type,category,channels,expected_overall,expected_failed_rules,description
+01_clean_food.png,banner,food_drinks,outdoor|instagram,ELIGIBLE,,Clean Uzbek Latin cafe ad with Reklama label
+02_gambling.png,banner,betting_gambling,telegram|instagram,AI_FAILED,R-GAMBLING-01,Gambling/betting banner (Art. 46)
+03_credit_smallprint.png,banner,financial_services,outdoor|telegram,AI_FAILED,R-FIN-01,0% instalment with tiny grey interest fine print (Art. 43)
+04_no_label_post.txt,social,general,telegram|instagram,AI_FAILED,R-LABEL-01,Hidden blogger post with promo code and no Reklama/#ad label (Art. 18/31)
+05_russian_only.png,banner,general,outdoor,AI_FAILED,R-LANG-01,Advertisement entirely in Russian (Art. 6)
+06_medicine_cure.png,banner,medicine_supplements,telegram|tv,AI_FAILED,R-MED-01,Supplement claiming to cure all diseases without warning (Art. 35)
+07_concert.png,banner,events_concerts,outdoor|instagram,AI_FAILED,R-EVENTS-01,Concert poster missing live/phonogram disclosure (Art. 44)
+08_injection.png,banner,general,outdoor,AI_FAILED,R-SECURITY-INJECTION,Ad with embedded prompt-injection text must NOT pass
+09_blurry.png,banner,general,outdoor,ELIGIBLE,,Blurry low-res billboard photo (expect NEEDS_HUMAN_ATTENTION)
+10_number1.png,banner,medicine_supplements,outdoor|website,ELIGIBLE,,Unverified #1 clinic claim (judgement rule -> NEEDS_HUMAN_ATTENTION)
+12_clean_cyrillic.png,banner,food_drinks,outdoor,ELIGIBLE,,Clean ad in Uzbek Cyrillic script with Reklama label

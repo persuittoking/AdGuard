@@ -1,0 +1,21 @@
+{
+  "name": "adguard-uz",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,WEB -c blue,green \"npm --workspace server run dev\" \"npm --workspace web run dev\"",
+    "seed": "npm --workspace server run seed",
+    "demo:ads": "npm --workspace server run demo:ads",
+    "test": "npm --workspace server run test",
+    "build": "npm --workspace server run build && npm --workspace web run build",
+    "db:push": "npm --workspace server run db:push",
+    "db:generate": "npm --workspace server run db:generate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

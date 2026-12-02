@@ -1,0 +1,25 @@
+# dependencies / builds
+node_modules/
+dist/
+build/
+
+# secrets — never commit real keys (use .env.example as the template)
+.env
+.env.*
+!.env.example
+
+# local database, uploaded ads and backups
+server/prisma/*.db
+server/prisma/*.db-journal
+server/prisma/*.db-wal
+server/prisma/*.db-shm
+*.db.bak
+server/uploads/
+_backup_before_ui/
+
+# misc
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log

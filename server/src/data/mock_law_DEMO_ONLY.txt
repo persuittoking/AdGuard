@@ -1,0 +1,17 @@
+Source: DEMO_MOCK_ONLY
+Downloaded: 2026-01-01
+
+1-modda. Ushbu Qonunning maqsadi
+DEMO LAW DATA — NOT OFFICIAL TEXT. Place official lex.uz files in law_sources/.
+
+6-modda. Reklamaning tili
+Oʻzbekiston Respublikasi hududida reklama Oʻzbekiston Respublikasining davlat tilida tarqatiladi.
+
+16-modda. Reklamaga doir asosiy talablar
+Notoʻgʻri va chalgʻituvchi reklama taqiqlanadi.
+
+18-modda. Reklamani identifikatsiya qilish
+Reklama uni tarqatish shaklidan qatʼi nazar, reklama sifatida tanib olinishi kerak.
+
+46-modda. Qimor oʻyinlari va tavakkalchilikka asoslangan boshqa oʻyinlarning reklamasi
+Oʻzbekiston Respublikasi hududida qimor oʻyinlari va tavakkalchilikka asoslangan boshqa oʻyinlarni reklama qilish taqiqlanadi.

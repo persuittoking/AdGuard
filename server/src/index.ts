@@ -1,0 +1,31 @@
+import { env } from './config/env';
+import { createApp } from './app';
+import { loadLawSourcesIntoDb } from './services/lawLoader';
+import { syncRulesYamlToDb } from './services/rulesLoader';
+import { normalizeStoredTextsToUzbek } from './services/uzNormalize';
+
+async function bootstrap() {
+  const lawInfo = await loadLawSourcesIntoDb();
+  const rulesInfo = await syncRulesYamlToDb();
+  try {
+    const n = await normalizeStoredTextsToUzbek();
+    if (n.alerts || n.results || n.registry) console.log(`[AdGuard UZ] Uzbek text normalization: ${n.alerts} alerts, ${n.results} rule results, ${n.registry} registry entries updated`);
+  } catch (e) {
+    console.warn('[AdGuard UZ] Uzbek text normalization skipped:', e);
+  }
+  console.log(
+    `[AdGuard UZ] Loaded ${lawInfo.articleCount} law articles (mock=${lawInfo.isMock}) and ${rulesInfo.count} rules (v${rulesInfo.version})`
+  );
+
+  const app = createApp();
+  app.listen(env.port, () => {
+    console.log(
+      `[AdGuard UZ] Server running on http://localhost:${env.port} (AI_PROVIDER=${env.aiProvider}, MODEL=${env.geminiModel})`
+    );
+  });
+}
+
+bootstrap().catch((err) => {
+  console.error('[Bootstrap Error]', err);
+  process.exit(1);
+});

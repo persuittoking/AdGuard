@@ -1,0 +1,139 @@
+version: 1
+timezone: Asia/Tashkent
+rules:
+  - id: LIVE-ENERGY-TIME
+    article: "37-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Energetik ichimlik 07:00–22:00 oralig‘ida efirda"
+    description: "Energetik ichimliklarni TV va radioda 07:00 dan 22:00 gacha reklama qilish taqiqlanadi."
+    quote_hint: "energetik ichimliklar"
+
+  - id: LIVE-ENERGY-OUTDOOR
+    article: "37-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Energetik ichimlik tashqi reklamada"
+    description: "Energetik ichimliklarni tashqi reklama orqali reklama qilish taqiqlanadi."
+
+  - id: LIVE-ENERGY-PLACES
+    article: "37-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Energetik ichimlik taqiqlangan joyda"
+    description: "Bolalar nashrlari, tibbiyot, sport va ta’lim muassasalarida energetik ichimlik reklamasi taqiqlanadi."
+
+  - id: LIVE-BEER-TIME
+    article: "39-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Pivo/vino 23:00–07:00 dan tashqari efirda"
+    description: "Pivo va vino reklamasi TV va radioda faqat 23:00 dan 07:00 gacha ruxsat etiladi."
+
+  - id: LIVE-BEER-PLACES
+    article: "39-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Pivo/vino ruxsat etilmagan joyda"
+    description: "Pivo va vino reklamasi faqat 39-moddada ko‘rsatilgan joylarda ruxsat etiladi."
+
+  - id: LIVE-ALCOHOL-OTHER
+    article: "38-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Taqiqlangan alkogol reklamasi"
+    description: "Kuchli alkogol mahsulotlari reklamasi 38-moddaga ko‘ra taqiqlanadi."
+
+  - id: LIVE-ZERO-ALCOHOL
+    article: "38–39-modda"
+    severity: MEDIUM
+    verdict: NEEDS_HUMAN_ATTENTION
+    effective_from: "2022-09-09"
+    title: "0% pivo brendi — mutaxassis qarori kerak"
+    description: "Qonunda alkogolsiz pivo uchun alohida norma yo‘q; mutaxassis ko‘rib chiqadi, avtomatik qoidabuzarlik emas."
+
+  - id: LIVE-TV-HOURLY-CAP
+    article: "27-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "TV reklamasi soatning 20% idan oshdi"
+    description: "Telekanalda reklama bir soatda 20% (12 daqiqa) dan oshmasligi kerak."
+
+  - id: LIVE-TV-DAILY-CAP
+    article: "27-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "TV reklamasi sutkaning 15% idan oshdi"
+    description: "Telekanalda reklama sutkalik efirning 15% idan oshmasligi kerak."
+
+  - id: LIVE-RADIO-HOURLY-CAP
+    article: "28-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Radio reklamasi soatning 20% idan oshdi"
+    description: "Radioda reklama bir soatda 20% dan oshmasligi kerak."
+
+  - id: LIVE-RADIO-DAILY-CAP
+    article: "28-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Radio reklamasi sutkaning 15% idan oshdi"
+    description: "Radioda reklama sutkalik efirning 15% idan oshmasligi kerak."
+
+  - id: LIVE-SHORT-PROGRAM
+    article: "27, 28-modda"
+    severity: MEDIUM
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "10 daqiqadan qisqa ko‘rsatuv reklama bilan uzildi"
+    description: "Davomiyligi 10 daqiqadan kam ko‘rsatuvlarni reklama bilan uzish mumkin emas."
+
+  - id: LIVE-LIVE-SPORT
+    article: "27, 28-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Sport efiri tanaffusdan tashqari uzildi"
+    description: "Sport musobaqasi faqat tanaffuslarda reklama bilan uzilishi mumkin."
+
+  - id: LIVE-FIN-TERMS
+    article: "42, 43-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Bank reklamasida muhim shartlar yoki ruxsatnoma yo‘q"
+    description: "Moliyaviy xizmat reklamasi shartnomaning muhim shartlarini ochib berishi kerak."
+
+  - id: LIVE-FIN-TERMS-2027
+    article: "43-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2027-02-11"
+    title: "43-moddaning yangi talablari (11.02.2027 dan)"
+    description: "11.02.2027 dan kuchga kiradigan 43-modda talablari."
+
+  - id: LIVE-GAMBLING
+    article: "46-modda"
+    severity: HIGH
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Taqiqlangan qimor yoki bukmeker reklamasi"
+    description: "Lotereya, qimor va tavakkalchilik o‘yinlari reklamasi taqiqlanadi."
+
+  - id: LIVE-NO-CLEARANCE
+    article: "Ruxsatnoma tartibi"
+    severity: MEDIUM
+    verdict: VIOLATION
+    effective_from: "2022-09-09"
+    title: "Ruxsatnomasiz reklama efirda"
+    description: "Ushbu reklama uchun amaldagi QR-ruxsatnoma topilmadi."

@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Agency {
+  id                 String       @id @default(cuid())
+  name               String       @unique
+  tin                String?
+  contactEmail       String
+  repeatViolatorFlag Boolean      @default(false)
+  createdAt          DateTime     @default(now())
+  users              User[]
+  submissions        Submission[]
+}
+
+model User {
+  id                     String       @id @default(cuid())
+  email                  String       @unique
+  passwordHash           String
+  name                   String
+  role                   String       // agency_user | agency_admin | inspector | senior_inspector | head | deputy_head | system_admin
+  agencyId               String?
+  agency                 Agency?      @relation(fields: [agencyId], references: [id])
+  active                 Boolean      @default(true)
+  createdAt              DateTime     @default(now())
+  sessions               Session[]
+  submissions            Submission[] @relation("CreatedBy")
+  reviewSteps            ReviewStep[]
+  clearedCertificates    Certificate[] @relation("ClearedBy")
+  delegatedCertificates  Certificate[] @relation("DelegatedFrom")
+  delegationsGiven       Delegation[]  @relation("DelegationHead")
+  delegationsReceived    Delegation[]  @relation("DelegationDeputy")
+  assignedAlerts         LiveAlert[]   @relation("AlertAssignee")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Submission {
+  id                 String                @id @default(cuid())
+  agencyId           String
+  agency             Agency                @relation(fields: [agencyId], references: [id])
+  createdById        String
+  createdBy          User                  @relation("CreatedBy", fields: [createdById], references: [id])
+  parentId           String?
+  parent             Submission?           @relation("SubmissionVersions", fields: [parentId], references: [id])
+  children           Submission[]          @relation("SubmissionVersions")
+  lineageId          String
+  version            Int                   @default(1)
+  type               String                // banner | video | audio | social
+  title              String
+  brand              String
+  category           String                // general | food_drinks | medicine_supplements | financial_services | real_estate | education | alcohol_tobacco | betting_gambling | childrens_goods | events_concerts | other
+  languagesJson      String                // JSON string[]
+  channelsJson       String                // JSON string[]
+  socialPlatform     String?               // telegram | instagram | youtube | facebook
+  socialText         String?
+  campaignStart      DateTime?
+  campaignEnd        DateTime?
+  declaredAuthorized Boolean               @default(false)
+  status             String                // UPLOADED | ANALYSING | AI_FAILED | ELIGIBLE | L1_REVIEW | L2_REVIEW | HEAD_REVIEW | RETURNED | REJECTED_FINAL | CLEARED | CERT_VOID
+  tagsJson           String                @default("[]") // JSON string[]: CONTESTED, NEEDS_HUMAN_ATTENTION, UNVERIFIED_CITATION, REPEAT_VIOLATOR, AI_UNAVAILABLE
+  attemptNoIn24h     Int                   @default(1)
+  riskScore          Int                   @default(0)
+  contestReason      String?
+  queuedAt           DateTime              @default(now())
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  retentionUntil     DateTime
+
+  mediaFiles         MediaFile[]
+  reports            ComplianceReport[]
+  reviewSteps        ReviewStep[]
+  certificate        Certificate?
+  failedEntries      FailedRegistryEntry[]
+
+  @@index([agencyId, createdAt])
+  @@index([lineageId, createdAt])
+  @@index([status])
+}
+
+model MediaFile {
+  id           String     @id @default(cuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  role         String     @default("primary") // primary | attachment
+  originalName String
+  storedName   String
+  path         String
+  sha256       String
+  mime         String
+  size         Int
+  duration     Float?
+  width        Int?
+  height       Int?
+  createdAt    DateTime   @default(now())
+
+  @@index([sha256])
+}
+
+model ComplianceReport {
+  id             String       @id @default(cuid())
+  submissionId   String
+  submission     Submission   @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  provider       String       // mock | gemini
+  model          String
+  thinkingLevel  String       @default("low")
+  promptVersion  String       @default("v1")
+  rulesVersion   Int          @default(1)
+  lawVersion     String       @default("2026-11-10")
+  overall        String       // AI_FAILED | ELIGIBLE | AI_UNAVAILABLE
+  summaryUz      String?
+  summaryEn      String?
+  extractionJson String?
+  latencyMs      Int          @default(0)
+  inputTokens    Int          @default(0)
+  outputTokens   Int          @default(0)
+  costUsd        Float        @default(0)
+  rawError       String?
+  createdAt      DateTime     @default(now())
+
+  ruleResults    RuleResult[]
+}
+
+model RuleResult {
+  id                 String           @id @default(cuid())
+  reportId           String
+  report             ComplianceReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  ruleId             String
+  section            String
+  title              String
+  kind               String           // hard | judgement
+  verdict            String           // PASS | FAIL | NEEDS_HUMAN_ATTENTION | NOT_APPLICABLE
+  confidence         Float            @default(1.0)
+  evidenceJson       String           @default("[]") // JSON [{kind, ref, excerpt}]
+  articleNo          String?
+  articleQuote       String?
+  unverifiedCitation Boolean          @default(false)
+  explanationUz      String?
+  explanationEn      String?
+  howToFixUz         String?
+  howToFixEn         String?
+  warningAreaRatio   Float?
+}
+
+model ReviewStep {
+  id              String     @id @default(cuid())
+  submissionId    String
+  submission      Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  level           String     // L1 | L2 | HEAD
+  reviewerId      String
+  reviewer        User       @relation(fields: [reviewerId], references: [id])
+  decision        String     // FORWARD | RETURN | ESCALATE | CLEAR | REJECT_FINAL
+  checklistJson   String     // JSON array of {id, label, checked, note?, aiStatus, articleNo?}
+  failedItemsJson String?    // JSON string[] of failed checklist item labels
+  comment         String?
+  decidedAt       DateTime   @default(now())
+
+  @@index([submissionId, level])
+}
+
+model Certificate {
+  id              String            @id @default(cuid())
+  number          String            @unique
+  submissionId    String            @unique
+  submission      Submission        @relation(fields: [submissionId], references: [id])
+  fileHashesJson  String            // JSON [{filename, sha256, mime}]
+  clearedById     String
+  clearedBy       User              @relation("ClearedBy", fields: [clearedById], references: [id])
+  delegatedFromId String?
+  delegatedFrom   User?             @relation("DelegatedFrom", fields: [delegatedFromId], references: [id])
+  clearedAt       DateTime          @default(now())
+  validUntil      DateTime
+  revoked         Boolean           @default(false)
+  revokeReason    String?
+  observations    LiveObservation[]
+}
+
+model Delegation {
+  id        String   @id @default(cuid())
+  headId    String
+  head      User     @relation("DelegationHead", fields: [headId], references: [id])
+  deputyId  String
+  deputy    User     @relation("DelegationDeputy", fields: [deputyId], references: [id])
+  fromDate  DateTime
+  toDate    DateTime
+  reason    String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model FailedRegistryEntry {
+  id                 String           @id @default(cuid())
+  submissionId       String?
+  submission         Submission?      @relation(fields: [submissionId], references: [id])
+  liveObservationId  String?
+  liveObservation    LiveObservation? @relation(fields: [liveObservationId], references: [id])
+  liveAlertId        String?
+  source             String           // PRECHECK | OFFICIAL | LIVE
+  agencyId           String?
+  agencyName         String
+  brand              String
+  category           String
+  channelsJson       String           @default("[]")
+  brokenArticlesJson String           @default("[]") // JSON string[] e.g. ["Art. 46", "Art. 18"]
+  summary            String
+  note               String?
+  createdAt          DateTime         @default(now())
+
+  @@index([source, createdAt])
+  @@index([agencyId])
+}
+
+model BroadcastSlot {
+  id                String      @id @default(cuid())
+  channel           String
+  type              String      // TV | radio
+  startTime         DateTime
+  durationSec       Int
+  certificateNo     String?
+  brand             String
+  category          String
+  programName       String?
+  programDurationSec Int?
+  isLiveSport       Boolean     @default(false)
+  inSportBreak      Boolean     @default(true)
+  isShoppingChannel Boolean     @default(false)
+  batchId           String?
+  createdAt         DateTime    @default(now())
+  alerts            LiveAlert[]
+
+  @@index([channel, startTime])
+}
+
+model LiveObservation {
+  id            String                @id @default(cuid())
+  source        String                // broadcast | online | outdoor
+  channel       String?
+  url           String?
+  textContent   String?
+  mediaPath     String?
+  mediaSha256   String?
+  place         String?
+  observedAt    DateTime              @default(now())
+  brand         String?
+  category      String?
+  matchStatus   String                // MATCHED | NO_CLEARANCE | DIFFERS_FROM_CLEARED
+  certificateId String?
+  certificate   Certificate?          @relation(fields: [certificateId], references: [id])
+  extractedQr   String?
+  reportJson    String?
+  createdAt     DateTime              @default(now())
+  alerts        LiveAlert[]
+  failedEntries FailedRegistryEntry[]
+}
+
+model LiveAlert {
+  id            String           @id @default(cuid())
+  observationId String?
+  observation   LiveObservation? @relation(fields: [observationId], references: [id], onDelete: Cascade)
+  slotId        String?
+  slot          BroadcastSlot?   @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  ruleId        String
+  article       String
+  articleQuote  String?
+  severity      String           // HIGH | MEDIUM | LOW
+  verdict       String           @default("VIOLATION") // VIOLATION | NEEDS_HUMAN_ATTENTION
+  title         String
+  description   String
+  status        String           @default("OPEN") // OPEN | CONFIRMED | DISMISSED
+  assignedToId  String?
+  assignedTo    User?            @relation("AlertAssignee", fields: [assignedToId], references: [id])
+  note          String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String?
+  actorRole   String?
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model LawArticle {
+  id          String   @id @default(cuid())
+  lawCode     String   // e.g. "ORQ-776"
+  lawTitle    String
+  articleNo   String
+  title       String
+  textUz      String
+  textRu      String?
+  sourceUrl   String
+  versionDate String
+  isMock      Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([lawCode, articleNo])
+}
+
+model Rule {
+  id                      String   @id @default(cuid())
+  ruleCode                String   @unique
+  section                 String
+  title                   String
+  kind                    String   // hard | judgement
+  checkBy                 String   // gemini | deterministic | both
+  appliesToTypesJson      String   // JSON string[]
+  appliesToCategoriesJson String   // JSON string[]
+  appliesToChannelsJson   String   // JSON string[]
+  articleHint             String
+  passIf                  String
+  failIf                  String
+  howToFixTemplate        String
+  minWarningAreaRatio     Float?
+  version                 Int      @default(1)
+  active                  Boolean  @default(true)
+  updatedAt               DateTime @updatedAt
+}
+
+model AppConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

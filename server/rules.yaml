@@ -1,0 +1,369 @@
+version: 1
+law_code: ORQ-776
+rules:
+  - id: R-LABEL-01
+    section: "Reklamani identifikatsiya qilish"
+    title: "Internet va ijtimoiy tarmoqdagi reklama “Reklama” deb belgilanishi shart"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "18, 31"
+    pass_if: "Post contains a clear advertising label such as 'Reklama', '#reklama', '#ad', 'Hamkorlik', or is unmistakably separated as advertising."
+    fail_if: "Post promotes a product/service (e.g. with promo code, link, or commercial praise) as hidden blogger/channel content without any advertising label."
+    how_to_fix_template: "Post boshiga yoki ko'rinadigan qismiga 'Reklama' yoki '#reklama' belgisini qo'shing (18 va 31-moddalar)."
+
+  - id: R-LABEL-02
+    section: "Reklamani identifikatsiya qilish"
+    title: "Reklama oddiy axborotdan aniq ajralib turishi shart"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "18"
+    pass_if: "Commercial nature is immediately clear to viewers."
+    fail_if: "Disguised as news, editorial, or official notice."
+    how_to_fix_template: "Reklama materialini tahririy yoki axborot kontentidan aniq ajratib ko'rsating (18-modda)."
+
+  - id: R-LANG-01
+    section: "Davlat tili"
+    title: "Reklama davlat tilida (o‘zbek tilida) bo‘lishi shart"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "6"
+    pass_if: "Primary advertisement text/speech is in Uzbek (Latin or Cyrillic script). Registered brand trademarks/logos may stay in original language. Foreign translation, if present, is secondary and smaller."
+    fail_if: "Advertisement is entirely in Russian, English, or another non-Uzbek language without Uzbek state language primary text."
+    how_to_fix_template: "Asosiy reklama matnini O'zbekiston Respublikasining davlat tilida (o'zbek tilida) tayyorlang; boshqa tildagi tarjima kichikroq shriftda qo'shimcha berilishi mumkin (6-modda)."
+
+  - id: R-GAMBLING-01
+    section: "Taqiqlangan toifalar"
+    title: "Lotereya, qimor va tavakkalchilik o‘yinlari reklamasi taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "46"
+    pass_if: "No promotion of betting, bookmakers, online casinos, gambling, or prohibited risk-based games."
+    fail_if: "Promotes gambling, sports betting, bookmaker bonuses, slot machines, casinos, or illegal lotteries."
+    how_to_fix_template: "Qimor o'yinlari, bukmekerlik va tavakkalchilikka asoslangan o'yinlar reklamasi 46-moddaga ko'ra taqiqlangan; bunday reklamani joylashtirish mumkin emas."
+
+  - id: R-ALCOHOL-01
+    section: "Taqiqlangan toifalar"
+    title: "Alkogol reklamasi taqiqlanadi (39-moddadagi hollar bundan mustasno)"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [alcohol_tobacco, food_drinks, all]
+    applies_to_channels: [all]
+    article_hint: "38, 39"
+    pass_if: "Does not advertise strong alcohol/spirits; or if beer/natural/sparkling wine, only in Art. 39 permitted channels with compliant notice."
+    fail_if: "Advertises spirits/strong alcohol, or advertises beer/wine in prohibited channels (e.g. outdoor billboard, general social media) or shows humans drinking."
+    how_to_fix_template: "Alkogol mahsulotlari reklamasi 38-modda bilan taqiqlangan; pivo va tabiiy/ko'piklanadigan vinolar faqat 39-moddada ruxsat etilgan joy va vaqtda reklama qilinishi mumkin."
+
+  - id: R-TOBACCO-01
+    section: "Taqiqlangan toifalar"
+    title: "Tamaki va nikotin moslamalari reklamasi taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "40"
+    pass_if: "No tobacco, cigarettes, hookah, e-cigarettes, vapes, or nicotine delivery devices promoted."
+    fail_if: "Promotes tobacco products, vapes, e-cigarettes, heated tobacco, or nicotine devices."
+    how_to_fix_template: "Tamaki mahsulotlari hamda tamakini va nikotinni iste'mol qilish moslamalari reklamasi 40-modda bilan qat'iyan taqiqlangan."
+
+  - id: R-BREASTMILK-01
+    section: "Taqiqlangan toifalar"
+    title: "Ona suti o‘rnini bosuvchi mahsulotlar reklamasi taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [food_drinks, childrens_goods, medicine_supplements]
+    applies_to_channels: [all]
+    article_hint: "36"
+    pass_if: "Does not advertise infant formula or breast-milk substitutes."
+    fail_if: "Advertises breast-milk substitutes (ona suti o'rnini bosuvchi mahsulotlar)."
+    how_to_fix_template: "Ona sutining o'rnini bosuvchi mahsulotlarni reklama qilish 36-moddaga ko'ra taqiqlangan."
+
+  - id: R-WEAPONS-01
+    section: "Taqiqlangan toifalar"
+    title: "Qurol, pirotexnika va harbiy mahsulot reklamasi taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "41"
+    pass_if: "No weapons, ammunition, pyrotechnics/fireworks, or military products promoted."
+    fail_if: "Promotes firearms, weapons, pyrotechnics, fireworks, or military goods."
+    how_to_fix_template: "Qurol-yarog', harbiy mahsulotlar va pirotexnika buyumlari reklamasi 41-modda bilan taqiqlangan."
+
+  - id: R-WARN-ALCOHOL-01
+    section: "Majburiy ogohlantirishlar"
+    title: "Pivo va vino ogohlantirishi maydonning kamida 10% ini egallashi shart"
+    kind: hard
+    check_by: both
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [alcohol_tobacco]
+    applies_to_channels: [all]
+    article_hint: "39"
+    min_warning_area_ratio: 0.10
+    pass_if: "For permitted beer/natural/sparkling wine ads, health warning about excessive consumption occupies at least 10% of total ad area/time and no human image is used."
+    fail_if: "Warning is missing, occupies less than 10% of area/time, or ad depicts human images."
+    how_to_fix_template: "Pivo/vino reklamasida haddan tashqari iste'molning zarari haqidagi ogohlantirish reklama maydoni/vaqtining kamida 10 foizini egallashi va inson tasviri bo'lmasligi shart (39-modda)."
+
+  - id: R-ENERGY-01
+    section: "Energetik ichimliklar"
+    title: "Energetik ichimlik: ogohlantirish shart, iste’mol, sportchi va bolalar tasviri taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [food_drinks]
+    applies_to_channels: [all]
+    article_hint: "37"
+    pass_if: "Not an energy drink; OR if an energy drink: includes legible warning about harm of excessive consumption and contraindicated groups, is NOT on outdoor channel, does not depict consumption, famous athletes, success/health gains, and is not aimed at minors."
+    fail_if: "Energy drink ad lacks mandatory warning, uses outdoor channel, shows people drinking it, features athletes/celebrities, implies health/success gains, or targets minors."
+    how_to_fix_template: "Energetik ichimlik reklamasida zararli ta'sir va tavsiya etilmaydigan shaxslar haqida ogohlantirish bo'lishi, tashqi reklamada joylashtirilmasligi hamda iste'mol jarayoni ko'rsatilmasligi kerak (37-modda)."
+
+  - id: R-FIN-01
+    section: "Moliyaviy xizmatlar"
+    title: "Moliyaviy reklama shartnomaning muhim shartlarini ochib berishi shart"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [financial_services]
+    applies_to_channels: [all]
+    article_hint: "43, 42"
+    pass_if: "Discloses essential contract terms (interest rate, term, commission/conditions) clearly and legibly whenever citing a rate, '0%', or instalment terms."
+    fail_if: "Advertises credit, loan, deposit, instalment or '0%' terms while omitting essential terms, OR the headline promises 0% / no interest / no commission while the real interest rate, fee or condition appears only in small, faint, low-contrast or hard-to-read print (much smaller than the headline). Such hidden-condition fine print is a FAIL, not a matter for human judgement."
+    how_to_fix_template: "Moliyaviy xizmat va kredit reklamasida shartnomaning muhim shartlarini (foiz stavkasi, muddat, komissiya va cheklovlar) aniq va o'qilishi oson ko'rinishda ko'rsating (43-modda)."
+
+  - id: R-FIN-02
+    section: "Moliyaviy xizmatlar"
+    title: "Moliyaviy reklama iste’molchi ishonchini suiiste’mol qilmasligi kerak"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [financial_services]
+    applies_to_channels: [all]
+    article_hint: "43"
+    pass_if: "Balanced presentation without misleading urgency or unrelated promises."
+    fail_if: "Abuses consumer trust, hides risks, or includes unrelated distracting claims."
+    how_to_fix_template: "Iste'molchilarni chalg'ituvchi va'dalardan voz keching va shartlarni xolis bayon qiling (43-modda)."
+
+  - id: R-MED-01
+    section: "Dori vositalari va BFQ"
+    title: "Dori va BFQ reklamasida ogohlantirish shart, “mo‘jizaviy davo” va’dasi taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [medicine_supplements]
+    applies_to_channels: [all]
+    article_hint: "34, 35, 45"
+    pass_if: "Includes legible mandatory warning (prescription/contraindications for medicines; 'dori vositasi emas' for supplements) and does not claim guaranteed cures for all diseases."
+    fail_if: "Missing mandatory warning, promotes prescription-only drug to public, or markets a dietary supplement (BAD) / folk remedy as a guaranteed cure for diseases."
+    how_to_fix_template: "Dori vositalari va BFQ reklamasida majburiy ogohlantirishni ('Dori vositasi emas' / 'Qo'llashdan oldin shifokor bilan maslahatlashing') aniq ko'rsating va davolash kafolati beruvchi iboralarni olib tashlang (34, 35, 45-moddalar)."
+
+  - id: R-MED-02
+    section: "Dori vositalari va BFQ"
+    title: "Tibbiy samara oshirib ko‘rsatilmasligi kerak"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [medicine_supplements]
+    applies_to_channels: [all]
+    article_hint: "34, 35"
+    pass_if: "Claims are proportionate and do not replace professional medical advice."
+    fail_if: "Implies guaranteed recovery, rapid cure, or unnecessary use of doctors."
+    how_to_fix_template: "Samaradorlik haqidagi bo'rttirilgan da'volarni olib tashlang (34, 35-moddalar)."
+
+  - id: R-EVENTS-01
+    section: "Konsert va tadbirlar"
+    title: "Konsert reklamasida jonli ijro yoki fonogramma ko‘rsatilishi shart"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [events_concerts]
+    applies_to_channels: [all]
+    article_hint: "44"
+    pass_if: "Explicitly states 'Jonli ijro' (live performance) or information on phonogram ('Fonogrammadan foydalaniladi')."
+    fail_if: "Concert/show poster or ad omits live vs. phonogram disclosure."
+    how_to_fix_template: "Konsert-tomosha reklamasida ijro jonli ekanligi yoki fonogrammadan foydalanilishi haqidagi ma'lumotni qo'shing (44-modda)."
+
+  - id: R-CONCERT-02
+    section: "Konsert va tadbirlar"
+    title: "Tashqi konsert reklamasida fonogramma haqidagi axborot kamida 10% maydon"
+    kind: hard
+    check_by: both
+    applies_to_types: [banner, video, social]
+    applies_to_categories: [events_concerts]
+    applies_to_channels: [outdoor]
+    article_hint: "44"
+    min_warning_area_ratio: 0.10
+    pass_if: "On outdoor concert/show ads using a phonogram, the phonogram-use disclosure occupies at least 10% of the total advertising area."
+    fail_if: "On outdoor concert/show ads, the phonogram-use disclosure occupies less than 10% of the total advertising area."
+    how_to_fix_template: "Tashqi reklama orqali joylashtiriladigan konsert-tomosha reklamasida fonogrammadan foydalanish darajasi to'g'risidagi axborot umumiy reklama maydonining kamida 10 foizini tashkil etishi shart (44-modda)."
+
+  - id: R-PROMO-01
+    section: "Rag‘batlantiruvchi aksiyalar"
+    title: "Aksiya reklamasida tashkilotchi, muddat va qoidalar manbai ko‘rsatilishi shart"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "21"
+    pass_if: "Not a promotional giveaway/contest, or clearly states dates, organizer, and where rules are published."
+    fail_if: "Announces prizes/giveaways/discounts without dates, organizer, or terms link."
+    how_to_fix_template: "Rag'batlantiruvchi aksiya muddati, tashkilotchi va shartlar manzilini ko'rsating (21-modda)."
+
+  - id: R-TRUTH-01
+    section: "Haqqoniylik"
+    title: "Yolg‘on, tekshirib bo‘lmaydigan yoki chalg‘ituvchi da’volar taqiqlanadi"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "16"
+    pass_if: "Claims are factual, verifiable, and non-misleading."
+    fail_if: "Uses unsubstantiated superlatives ('№1', 'eng yaxshi', '100% kafolatlangan') or ambiguous claims that may mislead consumers."
+    how_to_fix_template: "Tasdiqlanmagan '№1' yoki '100% kafolat' kabi iboralarni olib tashlang yoki rasmiy dalil keltiring (16-modda)."
+
+  - id: R-OFFICIALS-01
+    section: "Mansabdor shaxslar va davlat ramzlari"
+    title: "Davlat xizmatchilari tavsiyasi va davlat ramzlaridan noto‘g‘ri foydalanish taqiqlanadi"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "16"
+    pass_if: "Does not falsely imply state endorsement or disrespect state symbols (flag, emblem, anthem, currency)."
+    fail_if: "Uses state officials' endorsement or misuses state symbols."
+    how_to_fix_template: "Davlat ramzlari va mansabdor shaxslar nomidan ruxsatsiz foydalanishni olib tashlang (16-modda)."
+
+  - id: R-MINORS-01
+    section: "Voyaga yetmaganlar va qiyosiy reklama"
+    title: "Voyaga yetmaganlarni himoya qilish, kamsitish va raqobatchini badnom qilish taqiqlanadi"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [all]
+    article_hint: "17, 16"
+    pass_if: "Does not exploit children's credulity, discriminate, violate public morality, or discredit competitors."
+    fail_if: "Exploits minors, contains discriminatory/offensive content, or unfairly discredits competitors."
+    how_to_fix_template: "Voyaga yetmaganlarni chalg'ituvchi, kamsituvchi yoki raqobatchilarni obro'sizlantiruvchi elementlarni olib tashlang (16, 17-moddalar)."
+
+  # ---------- Channel-specific rules (Law O'RQ-776, chapter 6 + product articles) ----------
+  - id: R-TV-ENERGY-01
+    section: "Teleradio efiri talablari"
+    title: "Energetik ichimlik TV/radioda faqat 22:00–07:00 oralig‘ida efirga uzatilishi mumkin"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [food_drinks, general, other]
+    applies_to_channels: [tv, radio]
+    article_hint: "37"
+    pass_if: "The advertised product is not an energy drink. (If it is not an energy drink, return PASS.)"
+    fail_if: "Never FAIL or flag only because of the airing time. If the product is an energy drink planned for TV/radio, return PASS and say in the explanation that it may air only from 22:00 to 07:00 (Article 37); this window is written into the clearance and checked by live monitoring."
+    how_to_fix_template: "Energetik ichimlik reklamasini TV va radioda faqat 22:00 dan 07:00 gacha efirga uzating (37-modda)."
+
+  - id: R-TV-BEER-01
+    section: "Teleradio efiri talablari"
+    title: "Pivo va vino reklamasi TV/radioda faqat 23:00–07:00 oralig‘ida"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [alcohol_tobacco, food_drinks]
+    applies_to_channels: [tv, radio]
+    article_hint: "39"
+    pass_if: "The advertised product is not beer or natural/sparkling wine."
+    fail_if: "FAIL if the beer/wine ad shows a human image or its harm warning is missing or clearly smaller than 10% of the area/time (Article 39). Otherwise return PASS and say in the explanation that it may air on TV/radio only from 23:00 to 07:00; this window is written into the clearance and checked by live monitoring."
+    how_to_fix_template: "Pivo va vino reklamasini TV/radioda faqat 23:00–07:00 oralig‘ida bering, inson tasvirini ishlatmang, ogohlantirish kamida 10% bo‘lsin (39-modda)."
+
+  - id: R-TV-OVERLAY-01
+    section: "Teleradio efiri talablari"
+    title: "Teleko‘rsatuv ustidagi videoplashka ekranning 10% idan oshmasligi va pastda gorizontal joylashishi shart"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video]
+    applies_to_categories: [all]
+    applies_to_channels: [tv]
+    article_hint: "27"
+    pass_if: "The material is a normal TV commercial spot (not an overlay shown over a programme), OR it is an overlay (videoplashka) that takes no more than 10% of the screen and sits horizontally at the bottom. If it is a normal spot, return NOT_APPLICABLE."
+    fail_if: "The material is a commercial overlay/ticker designed to be shown over a TV programme and it takes more than 10% of the screen or is not a horizontal strip at the bottom."
+    how_to_fix_template: "Videoplashka ekran maydonining 10% idan oshmasin va ekranning pastki qismida gorizontal joylashsin (27-modda)."
+
+  - id: R-TV-MINORS-01
+    section: "Teleradio efiri talablari"
+    title: "Bolalar uchun taqiqlangan tovarlar bolalar telekanallari va ko‘rsatuvlarida reklama qilinmaydi"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, audio, social]
+    applies_to_categories: [all]
+    applies_to_channels: [tv, radio]
+    article_hint: "17"
+    pass_if: "The product is allowed for minors, or nothing indicates placement in children's TV channels/programmes."
+    fail_if: "The product is prohibited for minors (alcohol, beer, energy drinks, tobacco, betting, etc.) and the ad is aimed at or styled for children's TV/radio programmes."
+    how_to_fix_template: "Voyaga yetmaganlarga taqiqlangan tovarlarni bolalar telekanallari va ko‘rsatuvlarida reklama qilmang (17-modda)."
+
+  - id: R-OUTDOOR-ENERGY-01
+    section: "Tashqi reklama talablari"
+    title: "Energetik ichimlikni tashqi reklama orqali reklama qilish taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, social]
+    applies_to_categories: [food_drinks, general, other]
+    applies_to_channels: [outdoor]
+    article_hint: "37"
+    pass_if: "The advertised product is not an energy drink."
+    fail_if: "The advertised product is an energy drink and outdoor advertising (billboard, screen, pylon) is a planned channel."
+    how_to_fix_template: "Energetik ichimliklarni bilbord va boshqa tashqi reklama vositalarida reklama qilish mumkin emas (37-modda). Tashqi reklama kanalini olib tashlang."
+
+  - id: R-OUTDOOR-BEER-01
+    section: "Tashqi reklama talablari"
+    title: "Pivo va vinoni tashqi reklamada joylashtirish mumkin emas"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [banner, video, social]
+    applies_to_categories: [alcohol_tobacco, food_drinks]
+    applies_to_channels: [outdoor]
+    article_hint: "39"
+    pass_if: "The advertised product is not beer or natural/sparkling wine."
+    fail_if: "The product is beer or natural/sparkling wine and outdoor advertising is a planned channel (Article 39 lists the only permitted places, and outdoor constructions are not among them)."
+    how_to_fix_template: "Pivo va vino reklamasi faqat 39-moddada ko‘rsatilgan joylarda (mehmonxona, savdo zali, rasmiy sayt, poyezd va samolyot, TV/radio 23:00–07:00) beriladi; tashqi reklama kanalini olib tashlang."
+
+  - id: R-TRANSPORT-01
+    section: "Transport va ichki reklama"
+    title: "Jamoat transporti, metro, vokzal va aeroportning ovozli e’lon tarmog‘ida reklama taqiqlanadi"
+    kind: hard
+    check_by: gemini
+    applies_to_types: [audio, video]
+    applies_to_categories: [all]
+    applies_to_channels: [transport]
+    article_hint: "33"
+    pass_if: "The material is not intended for passenger voice announcement systems (e.g. it is a visual ad inside a vehicle)."
+    fail_if: "The material is an audio/voice ad planned for passenger announcement networks in public transport, metro stations, railway stations, ports or airports."
+    how_to_fix_template: "Yo‘lovchilarga xabar beruvchi ovozli tarmoqlar orqali reklama tarqatmang (33-modda)."
+
+  - id: R-INDOOR-01
+    section: "Transport va ichki reklama"
+    title: "Davlat organlari, maktab va bog‘chalar binolarida ichki reklama taqiqlanadi"
+    kind: judgement
+    check_by: gemini
+    applies_to_types: [banner, video, social]
+    applies_to_categories: [all]
+    applies_to_channels: [indoor]
+    article_hint: "32"
+    pass_if: "Nothing indicates placement inside state bodies, self-government bodies, preschool, school, or vocational education buildings."
+    fail_if: "The ad is intended for placement inside buildings of state bodies, self-government bodies, preschools, schools or vocational education organisations (and is not social information)."
+    how_to_fix_template: "Davlat organlari va ta’lim tashkilotlari binolarida tijorat reklamasini joylashtirmang (32-modda)."
