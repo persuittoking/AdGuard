@@ -13,9 +13,13 @@
     "test": "npm --workspace server run test",
     "build": "npm --workspace server run build && npm --workspace web run build",
     "db:push": "npm --workspace server run db:push",
-    "db:generate": "npm --workspace server run db:generate"
+    "db:generate": "npm --workspace server run db:generate",
+    "start": "npm --workspace server run start:prod"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -36,7 +36,11 @@ export const env = {
   lowRiskShortcut: String(process.env.LOW_RISK_SHORTCUT || 'false').toLowerCase() === 'true',
   serverRoot,
   repoRoot,
-  uploadsDir: path.join(serverRoot, 'uploads'),
+  // On Railway point this to the mounted volume, e.g. UPLOADS_DIR=/data/uploads
+  uploadsDir: process.env.UPLOADS_DIR || path.join(serverRoot, 'uploads'),
+  // Built React app (served by the API server in production)
+  webDistDir: path.join(repoRoot, 'web', 'dist'),
+  isProduction: process.env.NODE_ENV === 'production',
   lawSourcesDir: path.join(repoRoot, 'law_sources'),
   demoAdsDir: path.join(repoRoot, 'demo_ads'),
   rulesYamlPath: path.join(serverRoot, 'rules.yaml'),

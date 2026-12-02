@@ -3,8 +3,16 @@ import { createApp } from './app';
 import { loadLawSourcesIntoDb } from './services/lawLoader';
 import { syncRulesYamlToDb } from './services/rulesLoader';
 import { normalizeStoredTextsToUzbek } from './services/uzNormalize';
+import { prisma } from './db/prisma';
 
 async function bootstrap() {
+  // First start on a fresh database (e.g. a new Railway volume): load demo accounts and data once.
+  if ((await prisma.user.count()) === 0) {
+    console.log('[AdGuard UZ] Empty database — seeding demo data...');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const seed = require('../prisma/seed');
+    await seed.main();
+  }
   const lawInfo = await loadLawSourcesIntoDb();
   const rulesInfo = await syncRulesYamlToDb();
   try {
@@ -20,7 +28,7 @@ async function bootstrap() {
   const app = createApp();
   app.listen(env.port, () => {
     console.log(
-      `[AdGuard UZ] Server running on http://localhost:${env.port} (AI_PROVIDER=${env.aiProvider}, MODEL=${env.geminiModel})`
+      `[AdGuard UZ] Server running on port ${env.port} (AI_PROVIDER=${env.aiProvider}, MODEL=${env.geminiModel})`
     );
   });
 }

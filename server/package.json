@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "start": "node dist/src/index.js",
     "db:generate": "dotenv -e ../.env -- prisma generate",
     "db:push": "dotenv -e ../.env -- prisma db push",
     "db:migrate": "dotenv -e ../.env -- prisma migrate dev",
     "seed": "tsx prisma/seed.ts",
     "demo:ads": "tsx scripts/generateDemoAds.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start:prod": "prisma db push --skip-generate && node dist/src/index.js"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
@@ -26,7 +27,8 @@
     "multer": "^1.4.5-lts.1",
     "qrcode": "^1.5.4",
     "sharp": "^0.33.5",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "prisma": "^5.22.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -39,7 +41,6 @@
     "@types/qrcode": "^1.5.5",
     "@types/supertest": "^6.0.2",
     "dotenv-cli": "^7.4.4",
-    "prisma": "^5.22.0",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",

@@ -39,3 +39,8 @@ This file records every technical default, scope decision, and assumption made w
 - On startup `normalizeStoredTextsToUzbek()` updates records saved earlier in English (live alerts, rule results, failed-registry summaries). Idempotent.
 - New channel-specific pre-check rules from Law O‘RQ-776: TV/radio energy drinks only 22:00–07:00 (Art. 37), beer/wine only 23:00–07:00 (Art. 39), TV overlay ≤10% of screen at the bottom (Art. 27), minors-prohibited goods on children's channels (Art. 17), no energy drinks or beer/wine on outdoor advertising (Art. 37, 39), no ads on passenger voice-announcement networks (Art. 33), no indoor ads in state/education buildings (Art. 32). New channels: transport, indoor.
 - Agency window: one page — visual submit card (type tiles, drag & drop, channel chips) + live result ring; company's own 3-year history with outcome donut, 12-month bars, most-broken articles, filter chips and ad cards. No monitoring tools for agencies.
+
+## Deployment (Railway, 2026-12-03)
+- One service: `npm run build` (prisma generate + server tsc + web vite build), `npm start` (prisma db push, then the server, which also serves web/dist).
+- SQLite database and uploaded files live on a Railway volume: DATABASE_URL=file:/data/adguard.db, UPLOADS_DIR=/data/uploads.
+- A fresh database is seeded with the demo data automatically on first start.

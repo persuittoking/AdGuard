@@ -866,7 +866,7 @@ export async function seedDemoSubmissions() {
   return { count: defs.length };
 }
 
-async function main() {
+export async function main() {
   console.log('[Seed] Loading official law sources & rules...');
   const lawInfo = await loadLawSourcesIntoDb();
   const rulesInfo = await syncRulesYamlToDb();

@@ -1,4 +1,5 @@
 import fs from 'fs';
+import path from 'path';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -19,6 +20,7 @@ registerGeminiProvider(new GeminiProvider());
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1); // behind Railway's HTTPS proxy
 
   if (!fs.existsSync(env.uploadsDir)) {
     fs.mkdirSync(env.uploadsDir, { recursive: true });
@@ -76,6 +78,14 @@ export function createApp() {
   app.use('/api/admin', adminRouter);
   app.use('/api/live/now', liveNowRouter);
   app.use('/api/live', liveMonitorRouter);
+
+  // Production: serve the built web app from the same server (one Railway service, one URL)
+  if (fs.existsSync(path.join(env.webDistDir, 'index.html'))) {
+    app.use(express.static(env.webDistDir, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/|uploads\/).*/, (_req, res) => {
+      res.sendFile(path.join(env.webDistDir, 'index.html'));
+    });
+  }
 
   // Global error handler
   app.use((err: Error & { status?: number }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
