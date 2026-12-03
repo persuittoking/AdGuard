@@ -113,7 +113,7 @@ const resources = {
 i18n.use(initReactI18next).init({
   resources,
   lng: 'uz',
-  fallbackLng: 'en',
+  fallbackLng: 'uz',
   interpolation: { escapeValue: false },
 });
 

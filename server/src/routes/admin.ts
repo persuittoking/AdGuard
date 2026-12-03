@@ -59,7 +59,7 @@ adminRouter.put('/rules/:id', requireRole('system_admin'), async (req, res, next
   try {
     const parsed = updateRuleSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ error: 'Invalid rule update', details: parsed.error.flatten() });
+      return res.status(400).json({ error: 'Qoida ma’lumotlari noto‘g‘ri', details: parsed.error.flatten() });
     }
 
     const verRow = await prisma.appConfig.findUnique({ where: { key: 'rules_version' } });
@@ -144,7 +144,7 @@ adminRouter.post('/law-reload', requireRole('system_admin'), async (req, res, ne
 // POST /api/admin/law-upload — Upload new .txt law file into law_sources/ and reload
 adminRouter.post('/law-upload', requireRole('system_admin'), lawUpload.single('file'), async (req, res, next) => {
   try {
-    if (!req.file) return res.status(400).json({ error: 'Please upload a UTF-8 .txt law file' });
+    if (!req.file) return res.status(400).json({ error: 'Qonun matnini UTF-8 .txt fayl sifatida yuklang' });
     const safeName = path.basename(req.file.originalname).replace(/[^a-zA-Z0-9._-]/g, '_');
     if (!safeName.endsWith('.txt')) {
       return res.status(400).json({ error: 'Only .txt files are allowed' });

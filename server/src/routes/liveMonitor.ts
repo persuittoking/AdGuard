@@ -40,7 +40,7 @@ const upload = multer({
 });
 
 liveMonitorRouter.use(requireAuth);
-liveMonitorRouter.use(requireRole('inspector', 'senior_inspector', 'head', 'deputy_head'));
+liveMonitorRouter.use(requireRole('inspector', 'head'));
 
 // GET /api/live/overview — KPIs, 24h heatmap per channel, alerts, observations, banking ads
 liveMonitorRouter.get('/overview', async (req, res, next) => {

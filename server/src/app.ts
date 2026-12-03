@@ -104,7 +104,7 @@ export function createApp() {
       console.error('[Server Error]', err);
     }
     res.status(status).json({
-      error: status === 500 ? 'Internal server error' : err.message,
+      error: status === 500 ? 'Serverda xatolik yuz berdi. Qayta urinib ko‘ring.' : err.message,
     });
   });
 

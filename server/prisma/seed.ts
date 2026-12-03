@@ -67,12 +67,6 @@ export async function seedBaseUsersAndAgencies() {
       agencyId: null,
     },
     {
-      email: 'deputy@committee.uz',
-      name: 'Jamshid Qodirov',
-      role: 'deputy_head',
-      agencyId: null,
-    },
-    {
       email: 'sysadmin@committee.uz',
       name: 'Timur Abdullayev',
       role: 'system_admin',

@@ -587,7 +587,7 @@ submissionsRouter.post('/:id/contest', requireRole('agency_user', 'agency_admin'
 
     if (submission.status !== 'AI_FAILED') {
       return res.status(409).json({
-        error: `Cannot contest submission in status "${submission.status}". Only AI_FAILED submissions can be contested.`,
+        error: `Faqat AI tomonidan rad etilgan arizaga e’tiroz bildirish mumkin.`,
       });
     }
 

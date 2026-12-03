@@ -33,12 +33,12 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     // Session expired or server restarted with a fresh database: send the user back to login.
     if (res.status === 401 && !url.startsWith('/api/auth/')) {
       window.dispatchEvent(new Event('auth-expired'));
-      throw new ApiError('Your session has expired. Please log in again.', 401, data);
+      throw new ApiError('Sessiya muddati tugadi. Qaytadan kiring.', 401, data);
     }
     const msg =
       (data && typeof data === 'object' && 'error' in data && typeof (data as { error: unknown }).error === 'string'
         ? (data as { error: string }).error
-        : `Request failed (${res.status})`);
+        : `So‘rov bajarilmadi (${res.status})`);
     throw new ApiError(msg, res.status, data);
   }
 

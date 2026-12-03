@@ -1,56 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   ShieldCheck,
   Clock,
   AlertOctagon,
-  UserCheck,
   BarChart3,
-  Trash2,
-  Plus,
 } from 'lucide-react';
-import { apiFetch, ApiError } from '../../lib/api';
-import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../lib/api';
 
 export function HeadDashboardPage() {
-  const { user } = useAuth();
-  const queryClient = useQueryClient();
-
-  const [deputyId, setDeputyId] = useState('');
-  const [fromDate, setFromDate] = useState(new Date().toISOString().slice(0, 10));
-  const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-  const [toDate, setToDate] = useState(nextWeek);
-  const [reason, setReason] = useState('');
-  const [delError, setDelError] = useState('');
-
   const query = useQuery({
     queryKey: ['officials-dashboard'],
     queryFn: () => apiFetch<any>('/api/officials/dashboard'),
   });
 
   const data = query.data;
-
-  const handleDelegate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setDelError('');
-    try {
-      const targetDeputy = deputyId || data?.deputies?.[0]?.id;
-      await apiFetch('/api/officials/delegations', {
-        method: 'POST',
-        body: JSON.stringify({ deputyId: targetDeputy, fromDate, toDate, reason }),
-      });
-      setReason('');
-      await queryClient.invalidateQueries({ queryKey: ['officials-dashboard'] });
-    } catch (err) {
-      setDelError(err instanceof ApiError ? err.message : 'Topshirib bo‘lmadi');
-    }
-  };
-
-  const revokeDelegation = async (id: string) => {
-    await apiFetch(`/api/officials/delegations/${id}`, { method: 'DELETE' });
-    await queryClient.invalidateQueries({ queryKey: ['officials-dashboard'] });
-  };
 
   if (query.isLoading) return <div className="p-8 text-center text-slate-500">Yuklanmoqda...</div>;
 
@@ -194,111 +159,6 @@ export function HeadDashboardPage() {
         </div>
       </div>
 
-      {/* Deputy Head Delegation */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <h2 className="text-base font-bold text-[#0F2B5B] flex items-center gap-2">
-          <UserCheck className="w-5 h-5" /> O‘rinbosarga imzo huquqi
-        </h2>
-
-        {user?.role === 'head' && (
-          <form onSubmit={handleDelegate} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end bg-slate-50 p-4 rounded-lg border border-slate-200">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">O‘rinbosar</label>
-              <select
-                value={deputyId || data?.deputies?.[0]?.id || ''}
-                onChange={(e) => setDeputyId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-              >
-                {(data?.deputies || []).map((d: any) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name} ({d.email})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Dan</label>
-              <input
-                type="date"
-                required
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Gacha</label>
-              <input
-                type="date"
-                required
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Sabab</label>
-              <input
-                type="text"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Xizmat safari / ta’til"
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-[#0F2B5B] text-white text-xs font-semibold hover:bg-blue-900 flex items-center justify-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" /> Topshirish
-            </button>
-          </form>
-        )}
-
-        {delError && <div className="text-xs text-red-700">{delError}</div>}
-
-        <div className="space-y-2">
-          {(data?.delegations || []).map((d: any) => {
-            const now = new Date();
-            const isCurrent = d.active && new Date(d.fromDate) <= now && new Date(d.toDate) >= now;
-            return (
-              <div
-                key={d.id}
-                className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border border-slate-200 text-xs"
-              >
-                <div>
-                  <strong>{d.head?.name}</strong> → <strong>{d.deputy?.name}</strong> ({new Date(d.fromDate).toLocaleDateString()} –{' '}
-                  {new Date(d.toDate).toLocaleDateString()})
-                  {d.reason && <span className="text-slate-500"> · {d.reason}</span>}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded font-semibold ${
-                      isCurrent
-                        ? 'bg-emerald-100 text-emerald-900'
-                        : d.active
-                          ? 'bg-slate-100 text-slate-700'
-                          : 'bg-red-50 text-red-700'
-                    }`}
-                  >
-                    {isCurrent ? 'ACTIVE' : d.active ? 'SCHEDULED/EXPIRED' : 'REVOKED'}
-                  </span>
-                  {user?.role === 'head' && d.active && (
-                    <button
-                      type="button"
-                      onClick={() => revokeDelegation(d.id)}
-                      className="text-red-600 hover:text-red-800 p-1"
-                      title="Bekor qilish"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 }

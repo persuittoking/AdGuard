@@ -17,7 +17,7 @@ export const ROLES = [
 export type UserRole = (typeof ROLES)[number];
 
 export const AGENCY_ROLES: UserRole[] = ['agency_user', 'agency_admin'];
-export const OFFICIAL_ROLES: UserRole[] = ['inspector', 'senior_inspector', 'head', 'deputy_head'];
+export const OFFICIAL_ROLES: UserRole[] = ['inspector', 'head'];
 
 export interface AuthUser {
   id: string;
@@ -87,7 +87,7 @@ export async function attachUser(req: Request, _res: Response, next: NextFunctio
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (!req.user) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return res.status(401).json({ error: 'Tizimga kiring' });
   }
   return next();
 }
@@ -95,10 +95,10 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 export function requireRole(...allowedRoles: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required' });
+      return res.status(401).json({ error: 'Tizimga kiring' });
     }
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ error: 'Insufficient permissions for this action' });
+      return res.status(403).json({ error: 'Bu amal uchun huquqingiz yo‘q' });
     }
     return next();
   };

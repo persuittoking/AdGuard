@@ -51,3 +51,7 @@ This file records every technical default, scope decision, and assumption made w
 - Agency form: required "Advertisement description" (stored as `Submission.description`, shown to officials, passed to Gemini as unverified context).
 - Agency form: right-hand panel with the full official text of O‘RQ-776 (searchable, public endpoint `GET /api/law-articles`).
 - Deterministic gambling guard (art. 46) on everything Gemini extracts; Gemini is the default provider whenever GEMINI_API_KEY is set.
+
+## 2026-12-03 — Deputy Head removed
+- The Deputy Head role and Head→Deputy signing delegation are removed. Only the Head gives final clearance.
+- On startup the deputy account is switched off and any active delegations are ended; the delegation panel is gone from the Head dashboard.

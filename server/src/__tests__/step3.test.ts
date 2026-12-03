@@ -146,10 +146,9 @@ describe('Step 3: State Machine, Checklist Enforcement, Separation of Duties, De
     expect(verifyEditedFile.body.matched).toBe(false);
   });
 
-  it('enforces Deputy Head delegation and Return requires failed items + reason', async () => {
-    const sub = await submitBanner('Step 3 Delegation Case');
+  it('Return requires failed items + reason, and Escalate goes straight to the Head', async () => {
+    const sub = await submitBanner('Step 3 Escalate Case');
     const inspector = await loginAs('inspector@committee.uz');
-    const deputy = await loginAs('deputy@committee.uz');
     const head = await loginAs('head@committee.uz');
 
     const caseRes = await inspector.get(`/api/officials/cases/${sub.id}`);
@@ -172,33 +171,11 @@ describe('Step 3: State Machine, Checklist Enforcement, Separation of Duties, De
     expect(escRes.status).toBe(200);
     expect(escRes.body.submission.status).toBe('HEAD_REVIEW');
 
-    // Ensure no active delegations for deputy
-    await prisma.delegation.updateMany({ where: { active: true }, data: { active: false } });
-
-    // Deputy tries CLEAR without delegation -> 409
-    const unauthClear = await deputy
+    // Only the Head can give final clearance
+    const headClear = await head
       .post(`/api/officials/cases/${sub.id}/decide`)
-      .send({ decision: 'CLEAR', checklist: completedChecklist });
-    expect(unauthClear.status).toBe(409);
-
-    // Head delegates to Deputy
-    const depUser = await prisma.user.findUnique({ where: { email: 'deputy@committee.uz' } });
-    const today = new Date().toISOString().slice(0, 10);
-    const delRes = await head.post('/api/officials/delegations').send({
-      deputyId: depUser!.id,
-      fromDate: today,
-      toDate: today,
-      reason: 'Delegation test',
-    });
-    expect(delRes.status).toBe(201);
-    createdDelIds.push(delRes.body.delegation.id);
-
-    // Now Deputy can CLEAR and delegatedFromId is recorded!
-    const depClear = await deputy
-      .post(`/api/officials/cases/${sub.id}/decide`)
-      .send({ decision: 'CLEAR', checklist: completedChecklist, comment: 'Approved under delegation' });
-    expect(depClear.status).toBe(200);
-    expect(depClear.body.submission.status).toBe('CLEARED');
-    expect(depClear.body.certificate.delegatedFromId).toBeTruthy();
+      .send({ decision: 'CLEAR', checklist: completedChecklist, comment: 'Approved' });
+    expect(headClear.status).toBe(200);
+    expect(headClear.body.submission.status).toBe('CLEARED');
   });
 });

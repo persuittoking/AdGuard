@@ -16,7 +16,7 @@ interface DemoAccount {
 export type LoginGroup = 'agency' | 'official';
 
 const AGENCY_ROLES = ['agency_user', 'agency_admin'];
-const OFFICIAL_ROLES = ['inspector', 'head', 'deputy_head', 'system_admin'];
+const OFFICIAL_ROLES = ['inspector', 'head', 'system_admin'];
 
 export function roleInGroup(role: AuthUser['role'], group: LoginGroup) {
   return group === 'agency' ? AGENCY_ROLES.includes(role) : OFFICIAL_ROLES.includes(role);

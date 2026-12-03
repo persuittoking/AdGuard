@@ -17,7 +17,7 @@ import {
 export const officialsRouter = Router();
 
 officialsRouter.use(requireAuth);
-officialsRouter.use(requireRole('inspector', 'head', 'deputy_head'));
+officialsRouter.use(requireRole('inspector', 'head'));
 
 function roleToTargetStatus(role: string): string {
   if (role === 'inspector') return 'L1_REVIEW';
@@ -249,7 +249,7 @@ officialsRouter.post('/cases/:id/decide', async (req, res, next) => {
     const level = statusToLevel(submission.status);
     if (!level) {
       return res.status(409).json({
-        error: `Illegal state transition: submission is in status "${submission.status}" and not awaiting official review.`,
+        error: `Bu ariza hozir xodim ko‘rib chiqishini kutmayapti (holati: ${submission.status}).`,
       });
     }
 
@@ -259,33 +259,21 @@ officialsRouter.post('/cases/:id/decide', async (req, res, next) => {
       return res.status(409).json({ error: 'Bu bosqichda faqat inspektor qaror qabul qiladi.' });
     }
     if (level === 'L2' && user.role !== 'senior_inspector') {
-      return res.status(409).json({ error: 'Bu bosqichda faqat katta inspektor qaror qabul qiladi.' });
+      return res.status(409).json({ error: 'Bu bosqichda siz qaror qabul qila olmaysiz.' });
     }
-    if (level === 'HEAD') {
-      if (user.role === 'deputy_head') {
-        const delegation = await getActiveDelegationForDeputy(user.id);
-        if (!delegation) {
-          return res.status(409).json({
-            error: 'Deputy Head requires an active delegation from the Head to sign HEAD_REVIEW cases.',
-          });
-        }
-        delegatedFromId = delegation.headId;
-      } else if (user.role !== 'head') {
-        return res.status(409).json({
-          error: 'Bu bosqichda faqat bo‘lim boshlig‘i (yoki o‘rinbosari) qaror qabul qiladi.',
-        });
-      }
+    if (level === 'HEAD' && user.role !== 'head') {
+      return res.status(409).json({ error: 'Bu bosqichda faqat bo‘lim boshlig‘i qaror qabul qiladi.' });
     }
 
     // Validate decision is legal for current level
     if ((level === 'L1' || level === 'L2') && !['FORWARD', 'RETURN', 'ESCALATE'].includes(decision)) {
       return res.status(409).json({
-        error: `Illegal transition: "${decision}" is not allowed at ${level}. Only Head/Deputy can grant final clearance or rejection.`,
+        error: `Bu bosqichda bunday qaror qabul qilib bo‘lmaydi. Yakuniy ruxsat yoki rad etishni faqat bo‘lim boshlig‘i beradi.`,
       });
     }
     if (level === 'HEAD' && !['CLEAR', 'REJECT_FINAL'].includes(decision)) {
       return res.status(409).json({
-        error: `Illegal transition: "${decision}" is not allowed at HEAD_REVIEW. Use CLEAR or REJECT_FINAL.`,
+        error: `Bu bosqichda faqat ruxsat berish yoki rad etish mumkin.`,
       });
     }
 
@@ -293,7 +281,7 @@ officialsRouter.post('/cases/:id/decide', async (req, res, next) => {
     const priorBySameUser = submission.reviewSteps.find((rs) => rs.reviewerId === user.id);
     if (priorBySameUser) {
       return res.status(409).json({
-        error: `Separation of duties violation: you already reviewed this case at ${priorBySameUser.level}.`,
+        error: `Siz bu arizani oldingi bosqichda ko‘rib chiqqansiz; bir xodim ikki bosqichda qaror qabul qila olmaydi.`,
       });
     }
 

@@ -62,8 +62,7 @@ function useMyStage() {
   const { user } = useAuth();
   return (status: string, canDeputySign?: boolean) =>
     (user?.role === 'inspector' && status === 'L1_REVIEW') ||
-    (user?.role === 'head' && status === 'HEAD_REVIEW') ||
-    (user?.role === 'deputy_head' && status === 'HEAD_REVIEW' && canDeputySign !== false);
+    (user?.role === 'head' && status === 'HEAD_REVIEW');
 }
 
 /* ------------------------------------------------------------------ */
@@ -83,7 +82,7 @@ function Register({ onOpen }: { onOpen: (id: string) => void }) {
     refetchOnMount: 'always',
   });
   const { user } = useAuth();
-  const isHeadRole = user?.role === 'head' || user?.role === 'deputy_head';
+  const isHeadRole = user?.role === 'head';
   const raw = list.data?.submissions || [];
   // The Head sees only applications the inspector (L1) has approved and sent on.
   const all = isHeadRole ? raw.filter((s) => ['HEAD_REVIEW', 'CLEARED', 'REJECTED_FINAL', 'CERT_VOID'].includes(s.status)) : raw;
@@ -265,7 +264,7 @@ function CaseView({ id, onBack }: { id: string; onBack: () => void }) {
   const allPlain = plainItems.every((i) => i.checked);
   const ready = checklist.every((i) => i.readOnly || (i.checked && (!i.requiresNote || (i.note || '').trim().length >= 2)));
   const canAct = isMine(c.status, c.canDeputySign) && !c.alreadyActedByMe;
-  const isHead = user?.role === 'head' || user?.role === 'deputy_head';
+  const isHead = user?.role === 'head';
   const setItem = (iid: string, p: Partial<ChecklistItem>) => setChecklist((xs) => xs.map((i) => (i.id === iid ? { ...i, ...p } : i)));
 
   const decide = async (decision: 'FORWARD' | 'RETURN' | 'CLEAR' | 'REJECT_FINAL') => {

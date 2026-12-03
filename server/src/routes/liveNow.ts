@@ -17,7 +17,7 @@ import {
  */
 export const liveNowRouter = Router();
 liveNowRouter.use(requireAuth);
-liveNowRouter.use(requireRole('inspector', 'senior_inspector', 'head', 'deputy_head'));
+liveNowRouter.use(requireRole('inspector', 'head'));
 
 const PERIOD_MS = 15 * 60 * 1000;
 const SPOT_SEC = 60;

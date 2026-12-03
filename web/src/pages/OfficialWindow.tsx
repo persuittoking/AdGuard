@@ -66,7 +66,7 @@ export function OfficialWindow() {
   }
 
   const isAdmin = user.role === 'system_admin';
-  const isHead = user.role === 'head' || user.role === 'deputy_head';
+  const isHead = user.role === 'head';
 
   const items: Array<{ id: Section; label: string; icon: React.ReactNode }> = isAdmin
     ? [{ id: 'settings', label: 'Sozlamalar', icon: <Settings className="w-4 h-4" /> }]

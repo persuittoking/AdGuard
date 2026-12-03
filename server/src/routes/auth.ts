@@ -18,7 +18,7 @@ const loginLimiter = rateLimit({
   max: process.env.NODE_ENV === 'test' ? 1000 : 30,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many login attempts. Please try again in a minute.' },
+  message: { error: 'Juda ko‘p urinish. Bir daqiqadan so‘ng qayta urinib ko‘ring.' },
 });
 
 const loginSchema = z.object({
@@ -30,7 +30,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ error: 'Valid email and password are required' });
+      return res.status(400).json({ error: 'Email va parolni to‘g‘ri kiriting' });
     }
     const email = parsed.data.email.trim().toLowerCase();
     const user = await prisma.user.findUnique({
@@ -46,7 +46,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
         details: { reason: 'user_not_found_or_inactive' },
         ipAddress: req.ip,
       });
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Email yoki parol noto‘g‘ri' });
     }
 
     const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
@@ -60,7 +60,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
         details: { reason: 'invalid_password' },
         ipAddress: req.ip,
       });
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Email yoki parol noto‘g‘ri' });
     }
 
     const { rawToken, expiresAt } = await createSession(user.id);
@@ -122,7 +122,7 @@ authRouter.post('/logout', requireAuth, async (req, res, next) => {
 authRouter.get('/me', async (req, res, next) => {
   try {
     if (!req.user) {
-      return res.status(401).json({ error: 'Not authenticated' });
+      return res.status(401).json({ error: 'Tizimga kirilmagan' });
     }
     let activeDelegation = null;
     if (req.user.role === 'deputy_head' || req.user.role === 'head') {
