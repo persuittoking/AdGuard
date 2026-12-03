@@ -18,37 +18,40 @@ export const CATEGORY_UZ: Record<string, string> = {
   other: 'Boshqa',
 };
 
+const CATEGORY_EN: Record<string, string> = {
+  general: 'General',
+  food_drinks: 'Food and drinks',
+  medicine_supplements: 'Medicines and supplements',
+  financial_services: 'Banking and finance',
+  real_estate: 'Real estate',
+  education: 'Education',
+  alcohol_tobacco: 'Alcohol and tobacco',
+  betting_gambling: 'Betting and gambling',
+  childrens_goods: 'Children’s goods',
+  events_concerts: 'Concerts and events',
+  other: 'Other',
+};
+
 const TYPES = [
-  { id: 'banner', label: 'Banner (rasm)', accept: 'image/png,image/jpeg,image/webp', hint: 'PNG, JPG yoki WEBP' },
-  { id: 'video', label: 'Video', accept: 'video/mp4', hint: 'MP4, 60 soniyagacha' },
-  { id: 'audio', label: 'Audio', accept: 'audio/mpeg,audio/wav,audio/mp3', hint: 'MP3 yoki WAV, 60 soniyagacha' },
-  { id: 'social', label: 'Ijtimoiy tarmoq posti', accept: 'image/png,image/jpeg,image/webp,video/mp4', hint: 'Rasm yoki video (ixtiyoriy)' },
+  { id: 'banner', label: 'Banner (image)', accept: 'image/png,image/jpeg,image/webp', hint: 'PNG, JPG or WEBP' },
+  { id: 'video', label: 'Video', accept: 'video/mp4', hint: 'MP4, up to 60 seconds' },
+  { id: 'audio', label: 'Audio', accept: 'audio/mpeg,audio/wav,audio/mp3', hint: 'MP3 or WAV, up to 60 seconds' },
+  { id: 'social', label: 'Social media post', accept: 'image/png,image/jpeg,image/webp,video/mp4', hint: 'Image or video (optional)' },
 ] as const;
 
 const CHANNELS = [
-  { id: 'tv', label: 'Televideniye' },
+  { id: 'tv', label: 'Television' },
   { id: 'radio', label: 'Radio' },
-  { id: 'outdoor', label: 'Tashqi reklama' },
+  { id: 'outdoor', label: 'Outdoor' },
   { id: 'telegram', label: 'Telegram' },
   { id: 'instagram', label: 'Instagram' },
-  { id: 'website', label: 'Veb-sayt' },
+  { id: 'website', label: 'Website' },
   { id: 'transport', label: 'Transport' },
-  { id: 'indoor', label: 'Bino ichida' },
+  { id: 'indoor', label: 'Indoor' },
 ];
 
 /** Product categories for which a conformity / safety certificate must be attached. */
 const CERT_CATEGORIES = ['food_drinks'];
-
-const STATUS_UZ: Record<string, string> = {
-  UPLOADED: 'Yuklandi',
-  ANALYSING: 'Tekshirilmoqda',
-  ELIGIBLE: 'Ko‘rib chiqishga yuborildi',
-  L1_REVIEW: 'Mutaxassislar ko‘rib chiqmoqda',
-  L2_REVIEW: 'Mutaxassislar ko‘rib chiqmoqda',
-  HEAD_REVIEW: 'Mutaxassislar ko‘rib chiqmoqda',
-  AI_FAILED: 'Rad etildi',
-  CLEARED: 'Ruxsat berildi',
-};
 
 const Label = ({ children }: { children: React.ReactNode }) => <div className="text-sm font-medium text-slate-700 mb-1.5">{children}</div>;
 const inputCls = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F2B5B]/30';
@@ -58,7 +61,7 @@ function FilePicker({ file, onPick, accept, placeholder }: { file: File | null; 
   return (
     <div className="flex items-center gap-3">
       <button type="button" onClick={() => ref.current?.click()} className="px-3 py-2 rounded-md border border-slate-300 text-sm text-slate-800 hover:bg-slate-50 inline-flex items-center gap-2">
-        <Paperclip className="w-4 h-4" /> Faylni tanlash
+        <Paperclip className="w-4 h-4" />  Choose file
       </button>
       <span className="text-sm text-slate-600 truncate">{file ? file.name : placeholder}</span>
       <input ref={ref} type="file" accept={accept} className="hidden" onChange={(e) => onPick(e.target.files?.[0] || null)} />
@@ -66,77 +69,124 @@ function FilePicker({ file, onPick, accept, placeholder }: { file: File | null; 
   );
 }
 
-function Result({ id, onNew }: { id: string; onNew: () => void }) {
+const STEPS = ['1. Details', '2. Review', '3. Result'];
+const PENDING = ['UPLOADED', 'ANALYSING', 'ELIGIBLE', 'L1_REVIEW', 'L2_REVIEW', 'HEAD_REVIEW'];
+const STAGES = ['AI check', 'Inspector', 'Senior inspector', 'Head of department'];
+const STAGE_OF: Record<string, number> = { UPLOADED: 0, ANALYSING: 0, ELIGIBLE: 1, L1_REVIEW: 1, L2_REVIEW: 2, HEAD_REVIEW: 3 };
+
+const formatTashkent = (v?: string | null) =>
+  v ? new Date(v).toLocaleString('en-GB', { timeZone: 'Asia/Tashkent', dateStyle: 'medium', timeStyle: 'short' }) : '—';
+
+function Stepper({ current }: { current: number }) {
+  return (
+    <ol className="grid grid-cols-3 gap-3 px-6 pt-4">
+      {STEPS.map((label, i) => (
+        <li
+          key={label}
+          aria-current={i === current ? 'step' : undefined}
+          className={`pb-2 text-center text-sm border-b-2 ${i === current ? 'border-[#0F2B5B] text-slate-900 font-medium' : 'border-slate-200 text-slate-500'}`}
+        >
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Progress({ id, onNew }: { id: string; onNew: () => void }) {
   const q = useQuery({
     queryKey: ['submission-live', id],
     queryFn: () => apiFetch<{ submission: any }>(`/api/submissions/${id}`),
     refetchInterval: (query) => {
       const st = query.state.data?.submission?.status;
-      return !st || st === 'UPLOADED' || st === 'ANALYSING' ? 1500 : false;
+      return !st || PENDING.includes(st) ? 3000 : false;
     },
   });
   const s = q.data?.submission;
-  const done = s && !['UPLOADED', 'ANALYSING'].includes(s.status);
-  const rr: any[] = (s?.reports?.[0]?.ruleResults || []).filter((r: any) => r.verdict !== 'NOT_APPLICABLE');
-  const fails = rr.filter((r) => r.verdict === 'FAIL');
-  const failed = s?.status === 'AI_FAILED';
+  const pending = !s || PENDING.includes(s.status);
+  const approved = s?.status === 'CLEARED';
+  const returned = s?.status === 'RETURNED';
+  const fails: any[] = (s?.reports?.[0]?.ruleResults || []).filter((r: any) => r.verdict === 'FAIL');
+  const lastStep = s?.reviewSteps?.[s.reviewSteps.length - 1];
+  const stage = STAGE_OF[s?.status] ?? 0;
 
   return (
     <div className="bg-white border border-slate-200 rounded-lg">
-      <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <div className="text-xs text-slate-500">Ariza № {id.slice(-8).toUpperCase()}</div>
-          <div className="text-base font-semibold text-slate-900">{s?.title || '...'}</div>
-        </div>
-        <div className="text-sm text-slate-800 inline-flex items-center gap-2">
-          {!done && <Loader2 className="w-4 h-4 animate-spin text-slate-500" />}
-          {s ? STATUS_UZ[s.status] || s.status : 'Yuborilmoqda'}
-        </div>
+      <Stepper current={pending ? 1 : 2} />
+      <div className="px-6 py-4 border-b border-slate-200">
+        <div className="text-xs text-slate-500">Application № {id.slice(-8).toUpperCase()}</div>
+        <div className="text-base font-semibold text-slate-900">{s?.title || '...'}</div>
+        {s && <div className="text-xs text-slate-500 mt-1">Requested broadcast time: {formatTashkent(s.campaignStart)} (Tashkent)</div>}
       </div>
-      <div className="px-6 py-4 text-sm">
-        {!done ? (
-          <p className="text-slate-600">Reklama «Reklama to‘g‘risida»gi Qonun (O‘RQ-776) bo‘yicha tekshirilmoqda. Bu bir necha soniya davom etadi.</p>
-        ) : failed ? (
+
+      <div className="px-6 py-4 text-sm space-y-3">
+        {q.isError ? (
+          <p className="text-red-800">Could not load the application. Please refresh the page.</p>
+        ) : pending ? (
+          <>
+            <p className="text-slate-700">Your advertisement is being reviewed. This page updates automatically.</p>
+            <ul className="space-y-2">
+              {STAGES.map((name, i) => (
+                <li key={name} className="flex items-center gap-3">
+                  {i === stage ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+                  ) : (
+                    <span className="w-4 flex justify-center">
+                      <span className={`w-2 h-2 rounded-full ${i < stage ? 'bg-emerald-600' : 'bg-slate-300'}`} />
+                    </span>
+                  )}
+                  <span className={i <= stage ? 'text-slate-900' : 'text-slate-500'}>{name}</span>
+                  <span className="ml-auto text-xs text-slate-500">{i < stage ? 'Done' : i === stage ? 'In progress' : 'Waiting'}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : approved ? (
+          <div className="border-l-4 border-emerald-700 pl-3 space-y-1">
+            <div className="font-semibold text-slate-900">Approved</div>
+            <p className="text-slate-800">
+              Scheduled to be broadcast from {formatTashkent(s.campaignStart)} (Tashkent time).
+            </p>
+            {s.certificate && <p className="text-xs text-slate-600">QR clearance certificate: {s.certificate.number}</p>}
+          </div>
+        ) : (
           <div className="space-y-2">
-            <p className="text-slate-800">Reklama quyidagi talablarga mos kelmadi:</p>
-            <ul className="space-y-1.5">
+            <div className="font-semibold text-slate-900">{returned ? 'Returned for correction' : 'Rejected'}</div>
+            {lastStep?.comment && <p className="text-slate-800">Reviewer’s comment: {lastStep.comment}</p>}
+            <ul className="space-y-2">
               {fails.map((r) => (
                 <li key={r.id} className="border-l-4 border-red-700 pl-3">
-                  <div className="font-medium text-slate-900">
-                    {r.articleNo ? `${r.articleNo}-modda` : 'Tizim qoidasi'} — {r.title}
-                  </div>
-                  {r.howToFixUz && <div className="text-xs text-slate-600">{r.howToFixUz}</div>}
+                  <div className="font-medium text-slate-900">{r.articleNo ? `Article ${r.articleNo}` : 'System rule'}</div>
+                  <div className="text-slate-800">{r.explanationEn || r.title}</div>
+                  {r.howToFixEn && <div className="text-xs text-slate-600">How to fix: {r.howToFixEn}</div>}
                 </li>
               ))}
             </ul>
           </div>
-        ) : (
-          <p className="text-slate-800">
-            Qonun talablari buzilmagan. Ariza mutaxassislar ko‘rib chiqishiga yuborildi. Yakuniy qarordan so‘ng QR-ruxsatnoma beriladi.
-          </p>
         )}
       </div>
-      {done && (
-        <div className="px-6 py-3 border-t border-slate-200 flex gap-2">
+
+      <div className="px-6 py-3 border-t border-slate-200 flex flex-wrap gap-2">
+        {!pending && (
           <Link to={`/agency/ads/${id}`} className="px-4 py-2 rounded-md bg-[#0F2B5B] text-white text-sm font-medium hover:bg-blue-900">
-            To‘liq xulosa
+            Full report
           </Link>
-          {failed && (
-            <Link to={`/agency?resubmit=${id}`} className="px-4 py-2 rounded-md border border-slate-300 text-sm text-slate-800 hover:bg-slate-50">
-              Tuzatib qayta yuborish
-            </Link>
-          )}
-          <button type="button" onClick={onNew} className="ml-auto px-4 py-2 rounded-md border border-slate-300 text-sm text-slate-800 hover:bg-slate-50">
-            Yangi ariza
-          </button>
-        </div>
-      )}
+        )}
+        {!pending && !approved && (
+          <Link to={`/agency?resubmit=${id}`} className="px-4 py-2 rounded-md border border-slate-300 text-sm text-slate-800 hover:bg-slate-50">
+            Fix and resubmit
+          </Link>
+        )}
+        <button type="button" onClick={onNew} className="ml-auto px-4 py-2 rounded-md border border-slate-300 text-sm text-slate-800 hover:bg-slate-50">
+          New application
+        </button>
+      </div>
     </div>
   );
 }
 
 export function AgencyHome() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const resubmitId = searchParams.get('resubmit');
 
@@ -152,7 +202,9 @@ export function AgencyHome() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [lastId, setLastId] = useState<string | null>(null);
+  const [broadcastAt, setBroadcastAt] = useState('');
+  // The current application lives in the URL, so a page refresh keeps the Review / Result step.
+  const lastId = searchParams.get('ad');
 
   const parent = useQuery({
     queryKey: ['submission', resubmitId],
@@ -162,7 +214,6 @@ export function AgencyHome() {
   useEffect(() => {
     const p = parent.data?.submission;
     if (p) {
-      setLastId(null);
       setType(p.type);
       setTitle(p.title);
       setBrand(p.brand);
@@ -176,17 +227,18 @@ export function AgencyHome() {
   const needsCert = CERT_CATEGORIES.includes(category);
   const typeMeta = TYPES.find((t) => t.id === type)!;
   const missing: string[] = [];
-  if (!brand.trim()) missing.push('reklama beruvchi');
-  if (!title.trim()) missing.push('reklama nomi');
-  if (channels.length === 0) missing.push('joylashtirish joyi');
-  if (type !== 'social' && !file) missing.push('reklama fayli');
-  if (type === 'social' && !file && !socialText.trim()) missing.push('post matni yoki fayl');
-  if (needsCert && !cert) missing.push('sertifikat');
-  if (!agree) missing.push('tasdiq');
+  if (!brand.trim()) missing.push('advertiser');
+  if (!title.trim()) missing.push('advertisement name');
+  if (channels.length === 0) missing.push('placement');
+  if (!broadcastAt) missing.push('broadcast time');
+  if (type !== 'social' && !file) missing.push('advertisement file');
+  if (type === 'social' && !file && !socialText.trim()) missing.push('post text or file');
+  if (needsCert && !cert) missing.push('certificate');
+  if (!agree) missing.push('confirmation');
 
   const reset = () => {
-    setLastId(null);
     setFile(null);
+    setBroadcastAt('');
     setCert(null);
     setAgree(false);
     setTitle('');
@@ -212,13 +264,14 @@ export function AgencyHome() {
         fd.append('socialText', socialText);
       }
       fd.append('declaredAuthorized', 'true');
+      fd.append('campaignStart', `${broadcastAt}:00+05:00`);
       if (resubmitId) fd.append('parentId', resubmitId);
       if (file) fd.append('files', file);
       if (needsCert && cert) fd.append('certificate', cert);
       const res = await apiFetch<{ submission: { id: string } }>('/api/submissions', { method: 'POST', body: fd });
-      setLastId(res.submission.id);
+      setSearchParams({ ad: res.submission.id }, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Arizani yuborib bo‘lmadi');
+      setError(err instanceof ApiError ? err.message : 'Could not submit the application');
     } finally {
       setBusy(false);
     }
@@ -227,32 +280,33 @@ export function AgencyHome() {
   if (lastId) {
     return (
       <div className="max-w-3xl mx-auto">
-        <Result id={lastId} onNew={reset} />
+        <Progress id={lastId} onNew={reset} />
       </div>
     );
   }
 
   return (
     <form onSubmit={submit} className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-lg">
+      <Stepper current={0} />
       <div className="px-6 py-5 border-b border-slate-200">
-        <h1 className="text-xl font-semibold text-slate-900">{resubmitId ? 'Tuzatilgan reklamani yuborish' : 'Reklamani oldindan tekshirish uchun ariza'}</h1>
-        <p className="text-sm text-slate-500 mt-0.5">«Reklama to‘g‘risida»gi Qonun (O‘RQ-776) asosida</p>
+        <h1 className="text-xl font-semibold text-slate-900">{resubmitId ? 'Resubmit a corrected advertisement' : 'Advertisement pre-clearance application'}</h1>
+        <p className="text-sm text-slate-500 mt-0.5">Under the Law “On Advertising” (O‘RQ-776)</p>
       </div>
 
       <div className="px-6 py-5 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Reklama beruvchi (tashkilot / brend)</Label>
+            <Label>Advertiser (organisation / brand)</Label>
             <input value={brand} onChange={(e) => setBrand(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <Label>Reklama nomi</Label>
+            <Label>Advertisement name</Label>
             <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <Label>Mahsulot toifasi</Label>
+            <Label>Product category</Label>
             <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
-              {Object.entries(CATEGORY_UZ).map(([v, l]) => (
+              {Object.entries(CATEGORY_EN).map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
                 </option>
@@ -260,7 +314,7 @@ export function AgencyHome() {
             </select>
           </div>
           <div>
-            <Label>Reklama turi</Label>
+            <Label>Advertisement type</Label>
             <select
               value={type}
               onChange={(e) => {
@@ -279,14 +333,14 @@ export function AgencyHome() {
         </div>
 
         <div>
-          <Label>Reklama fayli</Label>
+          <Label>Advertisement file</Label>
           <FilePicker file={file} onPick={setFile} accept={typeMeta.accept} placeholder={typeMeta.hint} />
         </div>
 
         {type === 'social' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <Label>Platforma</Label>
+              <Label>Platform</Label>
               <select value={socialPlatform} onChange={(e) => setSocialPlatform(e.target.value)} className={inputCls}>
                 {['telegram', 'instagram', 'youtube', 'facebook'].map((p) => (
                   <option key={p} value={p}>
@@ -296,7 +350,7 @@ export function AgencyHome() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <Label>Post matni</Label>
+              <Label>Post text</Label>
               <textarea value={socialText} onChange={(e) => setSocialText(e.target.value)} rows={3} className={inputCls} />
             </div>
           </div>
@@ -304,14 +358,14 @@ export function AgencyHome() {
 
         {needsCert && (
           <div className="border border-slate-300 rounded-md p-4 bg-slate-50">
-            <Label>Mahsulot muvofiqlik (sifat) sertifikati</Label>
-            <p className="text-xs text-slate-500 mb-3">Oziq-ovqat mahsuloti reklamasi uchun sertifikat nusxasini ilova qiling (PDF, JPG yoki PNG).</p>
-            <FilePicker file={cert} onPick={setCert} accept="application/pdf,image/png,image/jpeg,image/webp" placeholder="Sertifikat tanlanmagan" />
+            <Label>Product conformity (quality) certificate</Label>
+            <p className="text-xs text-slate-500 mb-3">Attach a copy of the certificate for food advertising (PDF, JPG or PNG).</p>
+            <FilePicker file={cert} onPick={setCert} accept="application/pdf,image/png,image/jpeg,image/webp" placeholder="No certificate selected" />
           </div>
         )}
 
         <div>
-          <Label>Joylashtirish joyi</Label>
+          <Label>Placement</Label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-2">
             {CHANNELS.map((c) => (
               <label key={c.id} className="flex items-center gap-2 text-sm text-slate-800">
@@ -326,22 +380,28 @@ export function AgencyHome() {
           </div>
         </div>
 
+        <div className="sm:w-1/2">
+          <Label>Preferred broadcast date and time (Tashkent)</Label>
+          <input type="datetime-local" value={broadcastAt} onChange={(e) => setBroadcastAt(e.target.value)} className={inputCls} />
+          <p className="text-xs text-slate-500 mt-1">On TV and radio, energy drinks are allowed only 22:00–07:00 and beer or wine only 23:00–07:00.</p>
+        </div>
+
         <label className="flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-          Ushbu reklamani yuborishga vakolatim borligini va ma’lumotlar to‘g‘riligini tasdiqlayman.
+          I confirm that I am authorised to submit this advertisement and that the information is correct.
         </label>
 
         {error && <div className="p-3 rounded-md border border-red-300 bg-red-50 text-sm text-red-800">{error}</div>}
       </div>
 
       <div className="px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs text-slate-500">{missing.length ? `To‘ldirilmagan: ${missing.join(', ')}` : 'Ariza yuborishga tayyor'}</span>
+        <span className="text-xs text-slate-500">{missing.length ? `Missing: ${missing.join(', ')}` : 'Ready to submit'}</span>
         <button
           type="submit"
           disabled={missing.length > 0 || busy}
           className="px-5 py-2.5 rounded-md bg-[#0F2B5B] hover:bg-blue-900 text-white text-sm font-semibold disabled:opacity-40 inline-flex items-center gap-2"
         >
-          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Arizani yuborish
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Submit application
         </button>
       </div>
     </form>

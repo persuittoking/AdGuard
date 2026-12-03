@@ -136,10 +136,49 @@ async function ensureDemoRotation(now: Date) {
   }
 }
 
+/** Approved ads go on air at the time the advertiser asked for (TV / radio). Idempotent. */
+async function ensureScheduledAds(now: Date) {
+  const due = await prisma.submission.findMany({
+    where: {
+      status: 'CLEARED',
+      campaignStart: { gte: new Date(now.getTime() - 6 * 60 * 60 * 1000), lte: now },
+    },
+    include: { certificate: true },
+  });
+
+  for (const ad of due) {
+    if (!ad.certificate || ad.certificate.revoked || !ad.campaignStart) continue;
+    const wanted: string[] = JSON.parse(ad.channelsJson || '[]');
+    for (const ch of [
+      { id: 'tv', name: 'Milliy TV', type: 'TV' },
+      { id: 'radio', name: 'Oriat Dono', type: 'radio' },
+    ]) {
+      if (!wanted.includes(ch.id)) continue;
+      const batchId = `ad-${ad.id}-${ch.id}`;
+      if (await prisma.broadcastSlot.count({ where: { batchId } })) continue;
+      await prisma.broadcastSlot.create({
+        data: {
+          channel: ch.name,
+          type: ch.type,
+          startTime: ad.campaignStart,
+          durationSec: SPOT_SEC,
+          certificateNo: ad.certificate.number,
+          brand: ad.brand,
+          category: ad.category,
+          programName: ad.title,
+          programDurationSec: 3600,
+          batchId,
+        },
+      });
+    }
+  }
+}
+
 liveNowRouter.get('/', async (_req, res, next) => {
   try {
     const now = new Date();
     await ensureDemoRotation(now);
+    await ensureScheduledAds(now);
 
     const hourAgo = new Date(now.getTime() - 60 * 60 * 1000);
     const slots = await prisma.broadcastSlot.findMany({
