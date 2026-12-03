@@ -61,12 +61,6 @@ export async function seedBaseUsersAndAgencies() {
       agencyId: null,
     },
     {
-      email: 'senior@committee.uz',
-      name: 'Gulnora Saidova',
-      role: 'senior_inspector',
-      agencyId: null,
-    },
-    {
       email: 'head@committee.uz',
       name: 'Rustam Xolmatov',
       role: 'head',
@@ -270,7 +264,7 @@ export async function seedDemoSubmissions() {
       category: 'medicine_supplements',
       channels: ['tv', 'instagram'],
       languages: ['uz-Latn'],
-      status: 'L2_REVIEW',
+      status: 'HEAD_REVIEW',
       tags: ['NEEDS_HUMAN_ATTENTION'],
       riskScore: 58,
       createdAt: daysAgo(2),
@@ -291,7 +285,7 @@ export async function seedDemoSubmissions() {
       category: 'real_estate',
       channels: ['telegram', 'instagram'],
       languages: ['uz-Latn'],
-      status: 'L2_REVIEW',
+      status: 'HEAD_REVIEW',
       tags: [],
       riskScore: 30,
       createdAt: daysAgo(1),
@@ -730,7 +724,7 @@ export async function seedDemoSubmissions() {
     });
 
     // Add ReviewSteps for items past L1
-    if (['L2_REVIEW', 'HEAD_REVIEW', 'CLEARED', 'CERT_VOID', 'REJECTED_FINAL'].includes(d.status)) {
+    if (['HEAD_REVIEW', 'CLEARED', 'CERT_VOID', 'REJECTED_FINAL'].includes(d.status)) {
       await prisma.reviewStep.create({
         data: {
           submissionId: d.id,
@@ -738,21 +732,8 @@ export async function seedDemoSubmissions() {
           reviewerId: users['inspector@committee.uz'].id,
           decision: 'FORWARD',
           checklistJson: JSON.stringify([{ id: 'chk_hash', label: 'File hash matches', checked: true, aiStatus: 'AUTO' }]),
-          comment: 'L1 tekshiruvdan o‘tdi, L2 ga yuborildi.',
+          comment: 'Inspektor tekshiruvidan o‘tdi, boshliqqa yuborildi.',
           decidedAt: new Date(d.createdAt.getTime() + 3600000),
-        },
-      });
-    }
-    if (['HEAD_REVIEW', 'CLEARED', 'CERT_VOID', 'REJECTED_FINAL'].includes(d.status)) {
-      await prisma.reviewStep.create({
-        data: {
-          submissionId: d.id,
-          level: 'L2',
-          reviewerId: users['senior@committee.uz'].id,
-          decision: 'FORWARD',
-          checklistJson: JSON.stringify([{ id: 'chk_hash', label: 'File hash matches', checked: true, aiStatus: 'AUTO' }]),
-          comment: 'L2 katta inspektor tomonidan tasdiqlandi.',
-          decidedAt: new Date(d.createdAt.getTime() + 7200000),
         },
       });
     }

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, Paperclip } from 'lucide-react';
+import { BookOpen, ChevronDown, Loader2, Paperclip, Search } from 'lucide-react';
 import { apiFetch, ApiError } from '../../lib/api';
 
 export const CATEGORY_UZ: Record<string, string> = {
@@ -68,8 +68,8 @@ function FilePicker({ file, onPick, accept, placeholder }: { file: File | null; 
 
 const STEPS = ['1. Details', '2. Review', '3. Result'];
 const PENDING = ['UPLOADED', 'ANALYSING', 'ELIGIBLE', 'L1_REVIEW', 'L2_REVIEW', 'HEAD_REVIEW'];
-const STAGES = ['AI check', 'Inspector', 'Senior inspector', 'Head of department'];
-const STAGE_OF: Record<string, number> = { UPLOADED: 0, ANALYSING: 0, ELIGIBLE: 1, L1_REVIEW: 1, L2_REVIEW: 2, HEAD_REVIEW: 3 };
+const STAGES = ['AI check', 'Inspector', 'Head of department'];
+const STAGE_OF: Record<string, number> = { UPLOADED: 0, ANALYSING: 0, ELIGIBLE: 1, L1_REVIEW: 1, L2_REVIEW: 2, HEAD_REVIEW: 2 };
 
 const formatTashkent = (v?: string | null) =>
   v ? new Date(v).toLocaleString('en-GB', { timeZone: 'Asia/Tashkent', dateStyle: 'medium', timeStyle: 'short' }) : '—';
@@ -182,6 +182,77 @@ function Progress({ id, onNew }: { id: string; onNew: () => void }) {
   );
 }
 
+/** Right-hand panel: full text of Law O‘RQ-776, searchable, one article open at a time. */
+function LawPanel() {
+  const q = useQuery({
+    queryKey: ['law-articles-public'],
+    queryFn: () => apiFetch<{ articles: Array<{ articleNo: string; title: string; textUz: string }> }>('/api/law-articles'),
+    staleTime: Infinity,
+  });
+  const [open, setOpen] = useState<string | null>(null);
+  const [needle, setNeedle] = useState('');
+  const list = (q.data?.articles || []).filter((a) => {
+    const n = needle.trim().toLowerCase();
+    return !n || a.articleNo === n.replace(/[^0-9-]/g, '') || a.title.toLowerCase().includes(n) || a.textUz.toLowerCase().includes(n);
+  });
+  const body = (a: { title: string; textUz: string }) => {
+    const lines = a.textUz.split('\n').map((l) => l.trim()).filter(Boolean);
+    // the first line of each article is its heading ("46-modda. ...")
+    return /^\d+(-\d+)?-modda\./.test(lines[0] || '') ? lines.slice(1) : lines;
+  };
+
+  return (
+    <aside className="bg-white border border-slate-200 rounded-lg lg:sticky lg:top-4 flex flex-col lg:max-h-[calc(100vh-2rem)]">
+      <div className="px-4 py-4 border-b border-slate-200">
+        <div className="flex items-center gap-2 text-slate-900">
+          <BookOpen className="w-4 h-4" />
+          <span className="font-semibold">O‘RQ-776</span>
+        </div>
+        <p className="text-xs text-slate-500 mt-0.5">Law of the Republic of Uzbekistan “On Advertising” (official Uzbek text)</p>
+        <label className="relative block mt-3">
+          <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <input
+            value={needle}
+            onChange={(e) => setNeedle(e.target.value)}
+            placeholder="Article number or word"
+            className="w-full rounded-md border border-slate-300 pl-8 pr-3 py-1.5 text-sm"
+          />
+        </label>
+      </div>
+      <div className="overflow-y-auto divide-y divide-slate-100">
+        {q.isLoading && <div className="p-4 text-sm text-slate-500">Loading…</div>}
+        {q.isError && <div className="p-4 text-sm text-red-700">Could not load the law text.</div>}
+        {!q.isLoading && list.length === 0 && !q.isError && <div className="p-4 text-sm text-slate-500">Nothing found</div>}
+        {list.map((a) => {
+          const isOpen = open === a.articleNo;
+          return (
+            <div key={a.articleNo}>
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? null : a.articleNo)}
+                className="w-full text-left px-4 py-2.5 flex items-start gap-2 hover:bg-slate-50"
+              >
+                <span className="text-xs font-semibold text-slate-500 w-14 shrink-0 pt-0.5">{a.articleNo}-modda</span>
+                <span className="text-sm text-slate-800 flex-1">{a.title}</span>
+                <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 mt-0.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {isOpen && (
+                <div className="px-4 pb-3 pl-[4.5rem] space-y-1.5">
+                  {body(a).map((l, i) => (
+                    <p key={i} className={`text-xs leading-relaxed ${l.startsWith('(') ? 'text-slate-400 italic' : 'text-slate-700'}`}>
+                      {l}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </aside>
+  );
+}
+
 export function AgencyHome() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -194,6 +265,7 @@ export function AgencyHome() {
   const [channels, setChannels] = useState<string[]>([]);
   const [socialPlatform, setSocialPlatform] = useState('youtube');
   const [socialText, setSocialText] = useState('');
+  const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [cert, setCert] = useState<File | null>(null);
   const [agree, setAgree] = useState(false);
@@ -218,6 +290,7 @@ export function AgencyHome() {
       setChannels(p.channels || []);
       if (p.socialPlatform) setSocialPlatform(p.socialPlatform);
       if (p.socialText) setSocialText(p.socialText);
+      if (p.description) setDescription(p.description);
     }
   }, [parent.data]);
 
@@ -226,6 +299,7 @@ export function AgencyHome() {
   const missing: string[] = [];
   if (!brand.trim()) missing.push('advertiser');
   if (!title.trim()) missing.push('advertisement name');
+  if (description.trim().length < 10) missing.push('description');
   if (channels.length === 0) missing.push('placement');
   if (!broadcastAt) missing.push('broadcast time');
   if (type !== 'social' && !file) missing.push('advertisement file');
@@ -240,6 +314,7 @@ export function AgencyHome() {
     setAgree(false);
     setTitle('');
     setSocialText('');
+    setDescription('');
     navigate('/agency', { replace: true });
   };
 
@@ -254,6 +329,7 @@ export function AgencyHome() {
       fd.append('title', title.trim());
       fd.append('brand', brand.trim());
       fd.append('category', category);
+      fd.append('description', description.trim());
       fd.append('languages', JSON.stringify(['uz-Latn']));
       fd.append('channels', JSON.stringify(channels));
       if (type === 'social') {
@@ -283,7 +359,8 @@ export function AgencyHome() {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-lg">
+    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
+    <form onSubmit={submit} className="bg-white border border-slate-200 rounded-lg">
       <Stepper current={0} />
       <div className="px-6 py-5 border-b border-slate-200">
         <h1 className="text-xl font-semibold text-slate-900">{resubmitId ? 'Resubmit a corrected advertisement' : 'Advertisement pre-clearance application'}</h1>
@@ -327,6 +404,19 @@ export function AgencyHome() {
               ))}
             </select>
           </div>
+        </div>
+
+        <div>
+          <Label>Advertisement description</Label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            maxLength={2000}
+            placeholder="What is advertised, the main message and the target audience"
+            className={inputCls}
+          />
+          <div className="text-[11px] text-slate-400 mt-1 text-right">{description.length} / 2000</div>
         </div>
 
         <div>
@@ -402,5 +492,7 @@ export function AgencyHome() {
         </button>
       </div>
     </form>
+    <LawPanel />
+    </div>
   );
 }

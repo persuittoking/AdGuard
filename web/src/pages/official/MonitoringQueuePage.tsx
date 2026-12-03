@@ -17,7 +17,7 @@ const CHANNEL_UZ: Record<string, string> = {
 
 type Group = 'review' | 'cleared' | 'failed' | 'returned' | 'other';
 const groupOf = (status: string): Group =>
-  ['L1_REVIEW', 'L2_REVIEW', 'HEAD_REVIEW', 'ELIGIBLE'].includes(status)
+  ['L1_REVIEW', 'HEAD_REVIEW', 'ELIGIBLE'].includes(status)
     ? 'review'
     : status === 'CLEARED'
       ? 'cleared'
@@ -32,7 +32,6 @@ const STATUS_UZ: Record<string, string> = {
   ANALYSING: 'Tekshirilmoqda',
   ELIGIBLE: 'Ko‘rib chiqishga yuborildi',
   L1_REVIEW: 'Inspektorda',
-  L2_REVIEW: 'Katta inspektorda',
   HEAD_REVIEW: 'Bo‘lim boshlig‘ida',
   CLEARED: 'Ruxsat berildi',
   AI_FAILED: 'Rad etildi (AI)',
@@ -63,7 +62,6 @@ function useMyStage() {
   const { user } = useAuth();
   return (status: string, canDeputySign?: boolean) =>
     (user?.role === 'inspector' && status === 'L1_REVIEW') ||
-    (user?.role === 'senior_inspector' && status === 'L2_REVIEW') ||
     (user?.role === 'head' && status === 'HEAD_REVIEW') ||
     (user?.role === 'deputy_head' && status === 'HEAD_REVIEW' && canDeputySign !== false);
 }
@@ -84,7 +82,11 @@ function Register({ onOpen }: { onOpen: (id: string) => void }) {
     refetchInterval: 10_000,
     refetchOnMount: 'always',
   });
-  const all = list.data?.submissions || [];
+  const { user } = useAuth();
+  const isHeadRole = user?.role === 'head' || user?.role === 'deputy_head';
+  const raw = list.data?.submissions || [];
+  // The Head sees only applications the inspector (L1) has approved and sent on.
+  const all = isHeadRole ? raw.filter((s) => ['HEAD_REVIEW', 'CLEARED', 'REJECTED_FINAL', 'CERT_VOID'].includes(s.status)) : raw;
 
   const counts = useMemo(() => {
     const c = { mine: 0, all: all.length, review: 0, cleared: 0, failed: 0, returned: 0, other: 0 };
@@ -325,6 +327,7 @@ function CaseView({ id, onBack }: { id: string; onBack: () => void }) {
               </Row>
               <Row label="Brend">{c.brand}</Row>
               <Row label="Toifa">{CATEGORY_UZ[c.category] || c.category}</Row>
+              {c.description && <Row label="Tavsif">{c.description}</Row>}
               <Row label="Joylashtirish">{(c.channels || []).map((x: string) => CHANNEL_UZ[x] || x).join(', ')}</Row>
               {(c.mediaFiles || [])
                 .filter((m: any) => m.role === 'certificate')

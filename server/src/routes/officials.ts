@@ -17,11 +17,10 @@ import {
 export const officialsRouter = Router();
 
 officialsRouter.use(requireAuth);
-officialsRouter.use(requireRole('inspector', 'senior_inspector', 'head', 'deputy_head'));
+officialsRouter.use(requireRole('inspector', 'head', 'deputy_head'));
 
 function roleToTargetStatus(role: string): string {
   if (role === 'inspector') return 'L1_REVIEW';
-  if (role === 'senior_inspector') return 'L2_REVIEW';
   return 'HEAD_REVIEW';
 }
 
@@ -42,7 +41,7 @@ officialsRouter.get('/queue', async (req, res, next) => {
     const targetStatus = roleToTargetStatus(user.role);
     const where =
       scope === 'all'
-        ? { status: { in: ['L1_REVIEW', 'L2_REVIEW', 'HEAD_REVIEW'] } }
+        ? { status: { in: ['L1_REVIEW', 'HEAD_REVIEW'] } }
         : { status: targetStatus };
 
     const items = await prisma.submission.findMany({
@@ -350,11 +349,7 @@ officialsRouter.post('/cases/:id/decide', async (req, res, next) => {
     let nextStatus = submission.status;
     if (decision === 'FORWARD') {
       if (level === 'L1') {
-        const latestRules = submission.reports[0]?.ruleResults || [];
-        const hasAttention = latestRules.some((r) => r.verdict === 'NEEDS_HUMAN_ATTENTION');
-        const shortcutEnabled = env.lowRiskShortcut && submission.category === 'general' && !hasAttention;
-        nextStatus = shortcutEnabled ? 'HEAD_REVIEW' : 'L2_REVIEW';
-      } else if (level === 'L2') {
+        // Two-level review: an inspector's approval goes straight to the Head.
         nextStatus = 'HEAD_REVIEW';
       }
     } else if (decision === 'ESCALATE') {
@@ -383,7 +378,7 @@ officialsRouter.post('/cases/:id/decide', async (req, res, next) => {
       where: { id: submission.id },
       data: {
         status: nextStatus,
-        queuedAt: ['L2_REVIEW', 'HEAD_REVIEW'].includes(nextStatus) ? new Date() : submission.queuedAt,
+        queuedAt: ['HEAD_REVIEW'].includes(nextStatus) ? new Date() : submission.queuedAt,
       },
     });
 
@@ -569,12 +564,12 @@ officialsRouter.get('/dashboard', async (_req, res, next) => {
     });
 
     const activeQueue = await prisma.submission.findMany({
-      where: { status: { in: ['L1_REVIEW', 'L2_REVIEW', 'HEAD_REVIEW'] } },
+      where: { status: { in: ['L1_REVIEW', 'HEAD_REVIEW'] } },
       select: { status: true, queuedAt: true },
     });
 
     const sla = { green: 0, amber: 0, red: 0 };
-    const byStage = { L1_REVIEW: 0, L2_REVIEW: 0, HEAD_REVIEW: 0 };
+    const byStage: Record<string, number> = { L1_REVIEW: 0, HEAD_REVIEW: 0 };
     for (const q of activeQueue) {
       const info = computeSlaInfo(q.queuedAt);
       sla[info.slaBadge]++;

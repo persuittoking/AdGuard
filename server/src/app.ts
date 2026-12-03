@@ -72,6 +72,16 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  // Public: full text of Law O'RQ-776 for the side panel in the agency form
+  app.get('/api/law-articles', async (_req, res, next) => {
+    try {
+      const rows = await prisma.lawArticle.findMany({ select: { articleNo: true, title: true, textUz: true } });
+      const n = (a: string) => parseFloat(a.replace('-', '.')) || 0;
+      res.json({ articles: rows.sort((a, b) => n(a.articleNo) - n(b.articleNo)) });
+    } catch (err) {
+      next(err);
+    }
+  });
   app.use('/api/submissions', submissionsRouter);
   app.use('/api/officials', officialsRouter);
   app.use('/api/verify', verifyRouter);

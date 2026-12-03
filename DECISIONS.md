@@ -44,3 +44,10 @@ This file records every technical default, scope decision, and assumption made w
 - One service: `npm run build` (prisma generate + server tsc + web vite build), `npm start` (prisma db push, then the server, which also serves web/dist).
 - SQLite database and uploaded files live on a Railway volume: DATABASE_URL=file:/data/adguard.db, UPLOADS_DIR=/data/uploads.
 - A fresh database is seeded with the demo data automatically on first start.
+
+## 2026-12-03 — Two-level review, ad description, law side panel
+- Review is now **Inspector (L1) → Head**. The senior inspector (L2) step is removed; old L2 cases move to the Head on startup and the senior account is switched off.
+- The Head/Deputy register shows only applications the inspector approved (HEAD_REVIEW and the Head's own outcomes).
+- Agency form: required "Advertisement description" (stored as `Submission.description`, shown to officials, passed to Gemini as unverified context).
+- Agency form: right-hand panel with the full official text of O‘RQ-776 (searchable, public endpoint `GET /api/law-articles`).
+- Deterministic gambling guard (art. 46) on everything Gemini extracts; Gemini is the default provider whenever GEMINI_API_KEY is set.

@@ -82,7 +82,6 @@ All demo accounts are also listed as one-click buttons on the `/login` page:
 | `agency_user` | `agency@reklamaplus.uz` | Reklama Plus (Repeat-violator agency) |
 | `agency_user` | `agency@brightads.uz` | Bright Ads |
 | `inspector` (L1) | `inspector@committee.uz` | Monitoring Queue L1, Failed Registry, Live Monitor |
-| `senior_inspector` (L2) | `senior@committee.uz` | Monitoring Queue L2, Failed Registry, Live Monitor |
 | `head` (L3) | `head@committee.uz` | Final Clearance, Delegation, Dashboard, `/admin/eval` |
 | `deputy_head` (L3) | `deputy@committee.uz` | Final Clearance (only when Head delegates) |
 | `system_admin` | `sysadmin@committee.uz` | Rules & Law Editor, `/admin/eval` (cannot review ads) |
@@ -96,7 +95,7 @@ Seeded Certificates for `/verify`:
 ## 3-Minute Demo Script
 1. **(20 s) Hard-rule pre-check fail:** Sign in as `agency@mediapro.uz` → upload `demo_ads/02_gambling.png` (or title `"fail test"` in mock mode) → shows `AI_FAILED` with bounding box, verbatim Art. 46 quote, how-to-fix, and automatically appears in the officials' **Failed Ads Registry**.
 2. **(20 s) Clean submission:** Upload `demo_ads/01_clean_food.png` → shows *"Eligible for official review"* and enters L1 Inspector queue.
-3. **(60 s) Three-level approval & certificate:** Sign in as `inspector@committee.uz` (show Forward disabled until checklist ticked and amber notes entered) → Forward → `senior@committee.uz` → Forward → `head@committee.uz` (show one-glance summary + delegation panel) → **Final Clearance** → QR certificate issued.
+3. **(60 s) Two-level approval & certificate:** Sign in as `inspector@committee.uz` (show Forward disabled until checklist ticked and amber notes entered) → Forward → `head@committee.uz` (show one-glance summary + delegation panel) → **Final Clearance** → QR certificate issued.
 4. **(20 s) Public `/verify`:** Open `/verify?c=AG-UZ-2026-000001` → *"Cleared ✔"*. Upload the exact file → match; upload any edited file → *"No matching clearance ✖"*.
 5. **(40 s) Live Monitor:** Sign in as `inspector@committee.uz` → **Live Monitor** → show 24h heatmap flagging 18:30 energy drink (Art. 37), 21:00 beer (Art. 39), >20% ad hour (Art. 27), 0% beer as `NEEDS_HUMAN_ATTENTION`, and Banking Ads without QR; click **Confirm Violation** → enters Failed Ads Registry with `source = LIVE`.
 6. **(20 s) Honest Evaluation & Prompt Injection:** Open `/admin/eval` as `head@committee.uz` or `sysadmin@committee.uz` to show accuracy, latency, cost per ad, and prompt-injection rejection (`08_injection.png`).

@@ -66,6 +66,7 @@ model Submission {
   channelsJson       String                // JSON string[]
   socialPlatform     String?               // telegram | instagram | youtube | facebook
   socialText         String?
+  description        String?               // agency's own short description of the ad
   campaignStart      DateTime?
   campaignEnd        DateTime?
   declaredAuthorized Boolean               @default(false)

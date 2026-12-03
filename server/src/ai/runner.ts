@@ -53,6 +53,7 @@ export async function runSubmissionAnalysis(submissionId: string): Promise<void>
     channels: JSON.parse(submission.channelsJson || '[]'),
     socialPlatform: submission.socialPlatform,
     socialText: submission.socialText,
+    description: submission.description,
     // product certificates (role = 'certificate') are for officials, not analysed as ad content
     mediaFiles: submission.mediaFiles.filter((f) => f.role !== 'certificate').map((f) => ({
       id: f.id,

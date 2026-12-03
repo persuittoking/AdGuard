@@ -64,16 +64,15 @@ describe('Step 3: State Machine, Checklist Enforcement, Separation of Duties, De
     return res.body.submission;
   }
 
-  it('blocks incomplete checklist and amber items without notes, blocks illegal transitions with 409, and completes L1 -> L2 -> Head -> Certificate -> /verify', async () => {
+  it('blocks incomplete checklist and amber items without notes, blocks illegal transitions with 409, and completes L1 -> Head -> Certificate -> /verify', async () => {
     const sub = await submitBanner('Step 3 Warn Full Flow');
     expect(sub.status).toBe('L1_REVIEW');
 
     const inspector = await loginAs('inspector@committee.uz');
-    const senior = await loginAs('senior@committee.uz');
     const head = await loginAs('head@committee.uz');
 
-    // Illegal transition: Senior tries to act while in L1_REVIEW -> 409
-    const wrongLevel = await senior
+    // Illegal transition: Head tries to act while in L1_REVIEW -> 409
+    const wrongLevel = await head
       .post(`/api/officials/cases/${sub.id}/decide`)
       .send({ decision: 'FORWARD', checklist: [] });
     expect(wrongLevel.status).toBe(409);
@@ -103,7 +102,7 @@ describe('Step 3: State Machine, Checklist Enforcement, Separation of Duties, De
       .send({ decision: 'FORWARD', checklist: tickedNoNote });
     expect(missingNoteRes.status).toBe(400);
 
-    // Ticked all + written notes on amber items -> L2_REVIEW
+    // Ticked all + written notes on amber items -> HEAD_REVIEW
     const completedChecklist = checklist.map((c: any) => ({
       ...c,
       checked: true,
@@ -113,14 +112,8 @@ describe('Step 3: State Machine, Checklist Enforcement, Separation of Duties, De
       .post(`/api/officials/cases/${sub.id}/decide`)
       .send({ decision: 'FORWARD', checklist: completedChecklist, comment: 'Looks good at L1' });
     expect(l1Forward.status).toBe(200);
-    expect(l1Forward.body.submission.status).toBe('L2_REVIEW');
-
-    // L2 forwards -> HEAD_REVIEW
-    const l2Forward = await senior
-      .post(`/api/officials/cases/${sub.id}/decide`)
-      .send({ decision: 'FORWARD', checklist: completedChecklist, comment: 'Verified at L2' });
-    expect(l2Forward.status).toBe(200);
-    expect(l2Forward.body.submission.status).toBe('HEAD_REVIEW');
+    // Two-level review: the inspector's approval goes straight to the Head
+    expect(l1Forward.body.submission.status).toBe('HEAD_REVIEW');
 
     // Head clears -> CLEARED + Certificate
     const headClear = await head

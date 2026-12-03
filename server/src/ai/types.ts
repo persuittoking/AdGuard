@@ -82,6 +82,7 @@ export interface SubmissionForAnalysis {
   channels: string[];
   socialPlatform?: string | null;
   socialText?: string | null;
+  description?: string | null;
   mediaFiles: Array<{
     id: string;
     originalName: string;

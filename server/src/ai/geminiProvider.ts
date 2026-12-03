@@ -329,6 +329,7 @@ export class GeminiProvider implements AIProvider {
           planned_channels: submission.channels,
           social_platform: submission.socialPlatform || null,
           social_text: submission.socialText || null,
+          agency_description_UNVERIFIED: submission.description || null,
         },
         null,
         2

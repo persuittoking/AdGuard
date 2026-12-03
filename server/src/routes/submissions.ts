@@ -57,6 +57,7 @@ const createSubmissionSchema = z.object({
   channels: z.array(z.string().min(1)).min(1),
   socialPlatform: z.enum(['telegram', 'instagram', 'youtube', 'facebook']).optional().nullable(),
   socialText: z.string().max(10000).optional().nullable(),
+  description: z.string().max(2000).optional().nullable(),
   campaignStart: z.string().optional().nullable(),
   campaignEnd: z.string().optional().nullable(),
   declaredAuthorized: z.boolean().refine((v) => v === true, {
@@ -117,7 +118,7 @@ submissionsRouter.get('/', async (req, res, next) => {
       if (status === 'CONTESTED') {
         where.tagsJson = { contains: 'CONTESTED' };
       } else if (status === 'IN_REVIEW') {
-        where.status = { in: ['L1_REVIEW', 'L2_REVIEW', 'HEAD_REVIEW'] };
+        where.status = { in: ['L1_REVIEW', 'HEAD_REVIEW'] };
       } else {
         where.status = status;
       }
@@ -254,6 +255,7 @@ submissionsRouter.post(
         channels: parseJsonField<string[]>(req.body.channels, []),
         socialPlatform: req.body.socialPlatform || null,
         socialText: req.body.socialText || null,
+        description: req.body.description || null,
         campaignStart: req.body.campaignStart || null,
         campaignEnd: req.body.campaignEnd || null,
         declaredAuthorized:
@@ -363,6 +365,7 @@ submissionsRouter.post(
           channelsJson: JSON.stringify(data.channels),
           socialPlatform: data.socialPlatform ?? null,
           socialText: data.socialText ?? null,
+          description: data.description?.trim() || null,
           campaignStart: data.campaignStart ? new Date(data.campaignStart) : null,
           campaignEnd: data.campaignEnd ? new Date(data.campaignEnd) : null,
           declaredAuthorized: true,

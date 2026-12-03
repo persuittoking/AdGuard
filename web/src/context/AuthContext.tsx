@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
 
@@ -61,6 +61,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     retry: false,
   });
+
+  // Any 401 from the API means the session is gone: drop the cached user so the login form appears.
+  useEffect(() => {
+    const onExpired = () => queryClient.setQueryData(['auth', 'me'], null);
+    window.addEventListener('auth-expired', onExpired);
+    return () => window.removeEventListener('auth-expired', onExpired);
+  }, [queryClient]);
 
   const healthQuery = useQuery({
     queryKey: ['health'],
