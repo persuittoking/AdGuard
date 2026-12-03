@@ -43,9 +43,6 @@ const CHANNELS = [
   { id: 'tv', label: 'Television' },
   { id: 'radio', label: 'Radio' },
   { id: 'outdoor', label: 'Outdoor' },
-  { id: 'telegram', label: 'Telegram' },
-  { id: 'instagram', label: 'Instagram' },
-  { id: 'website', label: 'Website' },
   { id: 'transport', label: 'Transport' },
   { id: 'indoor', label: 'Indoor' },
 ];
@@ -195,7 +192,7 @@ export function AgencyHome() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('general');
   const [channels, setChannels] = useState<string[]>([]);
-  const [socialPlatform, setSocialPlatform] = useState('telegram');
+  const [socialPlatform, setSocialPlatform] = useState('youtube');
   const [socialText, setSocialText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [cert, setCert] = useState<File | null>(null);
@@ -342,7 +339,7 @@ export function AgencyHome() {
             <div>
               <Label>Platform</Label>
               <select value={socialPlatform} onChange={(e) => setSocialPlatform(e.target.value)} className={inputCls}>
-                {['telegram', 'instagram', 'youtube', 'facebook'].map((p) => (
+                {['youtube', 'facebook'].map((p) => (
                   <option key={p} value={p}>
                     {p[0].toUpperCase() + p.slice(1)}
                   </option>
