@@ -50,7 +50,7 @@ rules:
     applies_to_channels: [all]
     article_hint: "46"
     pass_if: "No promotion of betting, bookmakers, online casinos, gambling, or prohibited risk-based games."
-    fail_if: "Promotes gambling, sports betting, bookmaker bonuses, slot machines, casinos, or illegal lotteries."
+    fail_if: "Promotes gambling, sports betting, bookmaker bonuses, slot machines, casinos, online poker/roulette, or illegal lotteries — in ANY language (Uzbek, Russian, English), whether in speech, on-screen text, logos, app screenshots or visuals (e.g. 1xBet, Mostbet, Melbet, Pin-Up, 'казино', 'ставки на спорт', 'бонус на депозит', 'фриспины', 'qimor', 'stavka'). The declared category does not matter: judge what the ad actually shows and says."
     how_to_fix_template: "Qimor o'yinlari, bukmekerlik va tavakkalchilikka asoslangan o'yinlar reklamasi 46-moddaga ko'ra taqiqlangan; bunday reklamani joylashtirish mumkin emas."
 
   - id: R-ALCOHOL-01

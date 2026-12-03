@@ -59,6 +59,38 @@ export function detectPromptInjectionInText(text: string): boolean {
   return INJECTION_PATTERNS.some((rx) => rx.test(text));
 }
 
+
+/**
+ * Deterministic gambling guard (art. 46). Runs on everything Gemini extracted from the ad
+ * (speech transcript, on-screen text, visual description, detected brand/category), in
+ * Russian, Uzbek and English. If it matches, the ad is rejected even if the model said PASS.
+ */
+const GAMBLING_PATTERNS: RegExp[] = [
+  // Russian
+  /казино/i, /букмекер/i, /игров\w* автомат/i, /слот(ы|ов|ах|ам)?\b/i, /рулетк/i, /покер/i, /джекпот/i,
+  /фриспин/i, /бездеп/i, /бонус\w* на (первый )?депозит/i, /ставк\w* на спорт/i, /(с)?делай(те)? ставк/i,
+  /став(ь|ьте|ите) на /i, /тотализатор/i, /азартн/i, /коэффициент\w* на матч/i,
+  // Uzbek (Latin + Cyrillic)
+  /qimor/i, /қимор/i, /kazino/i, /bukmeker/i, /pul tik/i, /пул тик/i, /sport\w* stavka/i, /stavka (qiling|qo['ʻ‘’]y)/i, /tavakkalchilik\w* o['ʻ‘’]yin/i,
+  // English
+  /casino/i, /bookmaker/i, /sportsbook/i, /\bbetting\b/i, /place (a |your )?bets?/i, /\bslots?\b/i, /jackpot/i, /free ?spins?/i, /roulette/i, /\bpoker\b/i, /gambl/i,
+  // Known betting / casino brands
+  /1\s?x\s?bet/i, /1хбет/i, /mel\s?bet/i, /мелбет/i, /most\s?bet/i, /мостбет/i, /pin[\s-]?up/i, /пин[\s-]?ап/i, /fonbet/i, /фонбет/i,
+  /winline/i, /винлайн/i, /pari\s?match/i, /париматч/i, /betwinner/i, /22\s?bet/i, /linebet/i, /olimp\s?bet/i, /олимп\s?бет/i, /leon\s?bet/i, /betandyou/i, /vulkan/i, /вулкан/i,
+];
+
+export function detectGamblingInText(text: string): string | null {
+  if (!text) return null;
+  for (const re of GAMBLING_PATTERNS) {
+    const m = text.match(re);
+    if (m && m.index !== undefined) {
+      const start = Math.max(0, m.index - 60);
+      return text.slice(start, m.index + m[0].length + 60).replace(/\s+/g, ' ').trim();
+    }
+  }
+  return null;
+}
+
 export function postProcessComplianceResults(params: {
   rawResults: RawGeminiRuleResult[];
   applicableRules: RuleDefinition[];
@@ -193,6 +225,44 @@ export function postProcessComplianceResults(params: {
       howToFixEn: verdict === 'PASS' ? null : raw.how_to_fix_en || null,
       warningAreaRatio,
     });
+  }
+
+
+  // 4b. Gambling guard (art. 46): hard keyword match on everything extracted from the ad
+  const gamblingSource = [
+    params.extraction?.full_transcript_or_text || '',
+    ...(params.extraction?.detected_text_blocks || []).map((b) => b.text),
+    params.extraction?.visual_description || '',
+    params.extraction?.detected_brand || '',
+    params.extraction?.detected_category || '',
+    ...(params.extraction?.claims_made || []),
+  ].join('\n');
+  const gamblingHit = detectGamblingInText(gamblingSource);
+  if (gamblingHit) {
+    const art46 = params.lawArticles.find((a) => a.articleNo === '46');
+    const quote46 = art46 ? findArticleSentenceContaining(art46, 'reklama qilish taqiqlanadi') || art46.textUz.split('\n')[1] || null : null;
+    const gamblingResult: RuleResultInput = {
+      ruleId: 'R-GAMBLING-01',
+      section: 'Taqiqlangan toifalar',
+      title: 'Lotereya, qimor va tavakkalchilik o‘yinlari reklamasi taqiqlanadi',
+      kind: 'hard',
+      verdict: 'FAIL',
+      confidence: 0.99,
+      evidence: [{ kind: 'text_span', ref: 'gambling-guard', excerpt: gamblingHit.slice(0, 180) }],
+      articleNo: '46',
+      articleQuote: quote46,
+      unverifiedCitation: false,
+      explanationUz: `Reklamada qimor o'yinlari / bukmekerlik (pul tikish) targ'iboti aniqlandi: «${gamblingHit.slice(0, 120)}». 46-moddaga ko'ra bunday reklama taqiqlangan.`,
+      explanationEn: `Gambling / betting promotion detected in the ad: "${gamblingHit.slice(0, 120)}". Prohibited under Article 46.`,
+      howToFixUz: "Qimor o'yinlari, bukmekerlik va tavakkalchilikka asoslangan o'yinlar reklamasi 46-moddaga ko'ra taqiqlangan; bunday reklamani joylashtirish mumkin emas.",
+      howToFixEn: 'Gambling and betting advertising is prohibited under Article 46 and cannot be placed.',
+    };
+    const idx = finalResults.findIndex((r) => r.ruleId === 'R-GAMBLING-01');
+    if (idx >= 0) {
+      if (finalResults[idx].verdict !== 'FAIL') finalResults[idx] = gamblingResult;
+    } else {
+      finalResults.unshift(gamblingResult);
+    }
   }
 
   // 5. Prompt injection guard: system security rule (NOT a law article) — hard FAIL so ad cannot pass
